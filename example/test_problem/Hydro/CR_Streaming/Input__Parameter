@@ -24,7 +24,7 @@ END_STEP                     -1           # end step (<0=auto -> must be set by 
 
 
 # test problems
-TESTPROB_ID                   26          # test problem ID [0]
+TESTPROB_ID                   29          # test problem ID [0]
                                           #    0: none
                                           #    1: HYDRO blast wave [+MHD]
                                           #    2: HYDRO acoustic wave
@@ -45,7 +45,7 @@ TESTPROB_ID                   26          # test problem ID [0]
                                           #   20: HYDRO MHD Cosmic Ray
                                           #   21: HYDRO MHD Cosmic Ray Shocktube
                                           #   23: HYDRO MHD Cosmic Ray Diffusion
-                                          #   26: HYDRO MHD Cosmic Ray Two-Moment
+                                          #   27: HYDRO MHD Cosmic Ray Two-Moment
                                           # 1000: ELBDM external potential (+GRAVITY)
 
 
@@ -139,10 +139,10 @@ CR_SOURCE                     0           # Include source feedback [0]
 CR_STREAM                     1           # Turn on streaming [1]
 CR_EC_SOURCE                  1           # include the CR-energy source term; 0 solves the conservative
                                           # dEc/dt = -div(Fc) (Eq. 19 of Jiang & Oh 2018, streaming tests) [1]
-CR_VMAX                       1e2         # Maximum velocity on the streaming direction (effective speed of light) [1e2]
-CR_SIGMA                      1e6         # inverse diffusion coefficient in PAPER units: kappa = 1/(3*CR_SIGMA) [1e6]
+CR_VMAX                       1e2         # Maximum velocity (effective speed of light) [1e2]
+CR_SIGMA                      1e8         # inverse diffusion coefficient in PAPER units: kappa = 1/(3*CR_SIGMA) [1e8]
                                           # (internal/Athena-input sigma = CR_SIGMA*CR_VMAX)
-CR_SIGMA_PERP                 1e6         # perpendicular to B, same units as CR_SIGMA [1e6]
+CR_SIGMA_PERP                 1e8         # perpendicular to B, same units as CR_SIGMA [1e8]
 CR_MAX_OPACITY                1e10        # Maximum opacity for cosmic-ray streaming [1e10]
 CR_TAU_ASYM_LIM               1e-3        # optical depth limit for asymptotic expansion [1e-3]
 CR_TAUFACT                    1.0         # tau factor for optical depth calculation [1.0]

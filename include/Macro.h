@@ -326,6 +326,13 @@
 #  define PASSIVE_NEXT_IDX2   ( PASSIVE_NEXT_IDX1 )
 # endif
 
+# ifdef EXACT_COOLING
+#  define TCOOL               ( PASSIVE_NEXT_IDX2 )
+#  define PASSIVE_NEXT_IDX3   ( TCOOL - 1         )
+# else
+#  define PASSIVE_NEXT_IDX3   ( PASSIVE_NEXT_IDX2 )
+# endif
+
 # ifdef CR_TWOMOMENT
 // two-moment cosmic-ray fields (Jiang & Oh 2018):
 //    CR_E      : CR energy density Ec
@@ -335,7 +342,7 @@
 //    ADV_VX/Y/Z: streaming velocity v_adv
 //    --> ADV_* are evolving work arrays updated by CR_UpdateStreaming()/CR_UpdateOpacity(),
 //        not physical passive scalars
-#  define CR_E                ( PASSIVE_NEXT_IDX2 )
+#  define CR_E                ( PASSIVE_NEXT_IDX3 )
 #  define CR_F1               ( CR_E - 1          )
 #  define CR_F2               ( CR_F1 - 1         )
 #  define CR_F3               ( CR_F2 - 1         )
@@ -343,16 +350,9 @@
 #  define ADV_VX              ( ADV_SIGMA - 1     )
 #  define ADV_VY              ( ADV_VX - 1        )
 #  define ADV_VZ              ( ADV_VY - 1        )
-#  define PASSIVE_NEXT_IDX10  ( ADV_VZ - 1        )
+#  define PASSIVE_NEXT_IDX4   ( ADV_VZ - 1        )
 # else
-#  define PASSIVE_NEXT_IDX10  ( PASSIVE_NEXT_IDX2 )
-# endif
-
-# ifdef EXACT_COOLING
-#  define TCOOL               ( PASSIVE_NEXT_IDX10)
-#  define PASSIVE_NEXT_IDX11  ( TCOOL - 1         )
-# else
-#  define PASSIVE_NEXT_IDX11  ( PASSIVE_NEXT_IDX10)
+#  define PASSIVE_NEXT_IDX4   ( PASSIVE_NEXT_IDX3 )
 # endif
 
 #endif // #if ( NCOMP_PASSIVE > 0 )
@@ -391,8 +391,15 @@
 #  define FLUX_NEXT_IDX2   ( FLUX_NEXT_IDX1  )
 # endif
 
+# ifdef EXACT_COOLING
+#  define FLUX_TCOOL       ( FLUX_NEXT_IDX2  )
+#  define FLUX_NEXT_IDX3   ( FLUX_TCOOL - 1  )
+# else
+#  define FLUX_NEXT_IDX3   ( FLUX_NEXT_IDX2  )
+# endif
+
 # ifdef CR_TWOMOMENT
-#  define FLUX_CR_E        ( FLUX_NEXT_IDX2  )
+#  define FLUX_CR_E        ( FLUX_NEXT_IDX3  )
 #  define FLUX_CR_F1       ( FLUX_CR_E - 1   )
 #  define FLUX_CR_F2       ( FLUX_CR_F1 - 1  )
 #  define FLUX_CR_F3       ( FLUX_CR_F2 - 1  )
@@ -400,16 +407,9 @@
 #  define FLUX_ADV_VX      ( FLUX_ADV_SIGMA - 1 )
 #  define FLUX_ADV_VY      ( FLUX_ADV_VX - 1    )
 #  define FLUX_ADV_VZ      ( FLUX_ADV_VY - 1    )
-#  define FLUX_NEXT_IDX10  ( FLUX_ADV_VZ - 1    )
+#  define FLUX_NEXT_IDX4   ( FLUX_ADV_VZ - 1    )
 # else
-#  define FLUX_NEXT_IDX10  ( FLUX_NEXT_IDX2     )
-# endif
-
-# ifdef EXACT_COOLING
-#  define FLUX_TCOOL       ( FLUX_NEXT_IDX10 )
-#  define FLUX_NEXT_IDX11  ( FLUX_TCOOL - 1  )
-# else
-#  define FLUX_NEXT_IDX11  ( FLUX_NEXT_IDX10 )
+#  define FLUX_NEXT_IDX4   ( FLUX_NEXT_IDX3     )
 # endif
 
 #endif // #if ( NCOMP_PASSIVE > 0 )
@@ -434,6 +434,10 @@
 #  define _CRAY               ( 1L << CRAY )
 # endif
 
+# ifdef EXACT_COOLING
+#  define _TCOOL              ( 1L << TCOOL )
+# endif
+
 # ifdef CR_TWOMOMENT
 #  define _CR_E               ( 1L << CR_E )
 #  define _CR_F1              ( 1L << CR_F1 )
@@ -443,10 +447,6 @@
 #  define _ADV_VX             ( 1L << ADV_VX )
 #  define _ADV_VY             ( 1L << ADV_VY )
 #  define _ADV_VZ             ( 1L << ADV_VZ )
-# endif
-
-# ifdef EXACT_COOLING
-#  define _TCOOL              ( 1L << TCOOL )
 # endif
 
 #endif // #if ( NCOMP_PASSIVE > 0 )
