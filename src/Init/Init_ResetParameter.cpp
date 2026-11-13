@@ -1412,6 +1412,11 @@ void Init_ResetParameter()
 #  endif // #ifdef FEEDBACK
 
 
+#  ifdef CR_DELAY_INJECTION
+   SrcTerms.CRDelayInjection = ( SrcTerms.CRInj_DelayTime < TINY_NUMBER ) ? false : true;
+#  endif
+
+
 // disable OPT__MINIMIZE_MPI_BARRIER in the serial mode
 #  ifdef SERIAL
    if ( OPT__MINIMIZE_MPI_BARRIER )

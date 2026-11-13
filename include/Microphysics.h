@@ -45,6 +45,7 @@ struct MicroPhy_t
 
 #  ifdef CR_TWOMOMENT
    bool CR_source;
+   real CR_source_min_dens;
    bool CR_stream;
    bool CR_Ec_source;
    real CR_vmax;

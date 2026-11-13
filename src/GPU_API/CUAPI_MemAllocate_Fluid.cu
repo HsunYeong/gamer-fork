@@ -43,6 +43,9 @@ extern real (*d_FC_Mag_Half)[NCOMP_MAG][ FLU_NXT_P1*SQR(FLU_NXT) ];
 extern real (*d_EC_Ele     )[NCOMP_MAG][ CUBE(N_EC_ELE)          ];
 #endif
 #endif // FLU_SCHEME
+#if ( MODEL == HYDRO )
+extern real *d_mu2Temp_Table;
+#endif
 
 #if ( MODEL == ELBDM )
 extern bool (*d_IsCompletelyRefined);
@@ -114,6 +117,9 @@ int CUAPI_MemAllocate_Fluid( const int Flu_NPG, const int Pot_NPG, const int Src
    const long EC_TEF_lambda_MemSize = sizeof(double)*SrcTerms.EC_TEF_N;
    const long EC_TEF_alpha_MemSize  = sizeof(double)*SrcTerms.EC_TEF_N;
    const long EC_TEFc_MemSize       = sizeof(double)*SrcTerms.EC_TEF_N;
+#  endif
+#  if ( MODEL == HYDRO )
+   const long Mu2Temp_MemSize       = sizeof(real  )*SRC_MU_T_TABLE_SIZE;
 #  endif
 
 // the size of the global memory arrays in different models
@@ -213,6 +219,10 @@ int CUAPI_MemAllocate_Fluid( const int Flu_NPG, const int Pot_NPG, const int Src
       TotalSize += EC_TEF_lambda_MemSize + EC_TEF_alpha_MemSize + EC_TEFc_MemSize;
 #  endif
 
+#  if ( MODEL == HYDRO )
+   TotalSize += Mu2Temp_MemSize;
+#  endif
+
    if ( MPI_Rank == 0 )
       Aux_Message( stdout, "NOTE : total memory requirement in GPU fluid solver = %ld MB\n", TotalSize/(1<<20) );
 
@@ -273,6 +283,11 @@ int CUAPI_MemAllocate_Fluid( const int Flu_NPG, const int Pot_NPG, const int Src
    CUDA_CHECK_MALLOC(  cudaMalloc( (void**) &d_Corner_Array_S,       Corner_MemSize_S     )  );
    }
 
+#  if ( MODEL == HYDRO )
+   CUDA_CHECK_MALLOC(  cudaMalloc( (void**) &d_mu2Temp_Table,        Mu2Temp_MemSize      )  );
+   if ( SrcTerms.CRCooling )
+   SrcTerms.CRCool_mu2Temp_Table_DevPtr = d_mu2Temp_Table;
+#  endif
 
 #  if ( MODEL == ELBDM )
    CUDA_CHECK_MALLOC(  cudaMalloc( (void**) &d_IsCompletelyRefined,  Flu_MemSize_IsCompletelyRefined )  );
@@ -342,6 +357,10 @@ int CUAPI_MemAllocate_Fluid( const int Flu_NPG, const int Pot_NPG, const int Src
       CUDA_CHECK_MALLOC(  cudaMallocHost( (void**) &h_HasWaveCounterpart [t],  Flu_MemSize_HasWaveCounterpart   )  );
 #     endif
    } // for (int t=0; t<2; t++)
+
+#  if ( MODEL == HYDRO )
+   CUDA_CHECK_MALLOC(  cudaMallocHost( (void**) &h_mu2Temp_Table,   Mu2Temp_MemSize        )  );
+#  endif
 
 #  if ( GRAMFE_SCHEME == GRAMFE_MATMUL )
    CUDA_CHECK_MALLOC(  cudaMallocHost( (void**) &h_GramFE_TimeEvo,  GramFE_TimeEvo_MemSize )  );

@@ -9,6 +9,12 @@ void Src_Init_Deleptonization();
 #ifdef EXACT_COOLING
 void Src_Init_ExactCooling();
 #endif
+#if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+void Src_Init_CRCooling();
+#endif
+#ifdef CR_DELAY_INJECTION
+void Src_Init_CRDelayInjection();
+#endif
 
 // this function pointer can be set by a test problem initializer for a user-specified source term
 void (*Src_Init_User_Ptr)() = NULL;
@@ -39,6 +45,12 @@ void Src_Init()
 #  if ( MODEL == HYDRO )
    SrcTerms.Any |= SrcTerms.Deleptonization;
    SrcTerms.Any |= SrcTerms.ExactCooling;
+#  if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+   SrcTerms.Any |= SrcTerms.CRCooling;
+#  endif
+#  ifdef CR_DELAY_INJECTION
+   SrcTerms.Any |= SrcTerms.CRDelayInjection;
+#  endif
 #  endif
    SrcTerms.Any |= SrcTerms.User;
 
@@ -123,7 +135,37 @@ void Src_Init()
    }
 #  endif // #ifdef EXACT_COOLING
 
-// (3) user-specified source term
+// (3) cosmic ray cooling
+#  if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+   if ( SrcTerms.CRCooling )
+   {
+      Src_Init_CRCooling();
+
+//    check if the source-term function is set properly
+      if ( SrcTerms.CRCool_FuncPtr == NULL )   Aux_Error( ERROR_INFO, "SrcTerms.CRCool_FuncPtr == NULL !!\n" );
+      if ( SrcTerms.CRCool_CPUPtr  == NULL )   Aux_Error( ERROR_INFO, "SrcTerms.CRCool_CPUPtr  == NULL !!\n" );
+#     ifdef GPU
+      if ( SrcTerms.CRCool_GPUPtr  == NULL )   Aux_Error( ERROR_INFO, "SrcTerms.CRCool_GPUPtr  == NULL !!\n" );
+#     endif
+   }
+#  endif // #if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+
+// (4) cosmic ray delay injection
+#  ifdef CR_DELAY_INJECTION
+   if ( SrcTerms.CRDelayInjection )
+   {
+      Src_Init_CRDelayInjection();
+
+//    check if the source-term function is set properly
+      if ( SrcTerms.CRInj_FuncPtr == NULL )   Aux_Error( ERROR_INFO, "SrcTerms.CRInj_FuncPtr == NULL !!\n" );
+      if ( SrcTerms.CRInj_CPUPtr  == NULL )   Aux_Error( ERROR_INFO, "SrcTerms.CRInj_CPUPtr  == NULL !!\n" );
+#     ifdef GPU
+      if ( SrcTerms.CRInj_GPUPtr  == NULL )   Aux_Error( ERROR_INFO, "SrcTerms.CRInj_GPUPtr  == NULL !!\n" );
+#     endif
+   }
+#  endif // #ifdef CR_DELAY_INJECTION
+
+// (4) user-specified source term
    if ( SrcTerms.User )
    {
       if ( Src_Init_User_Ptr == NULL )       Aux_Error( ERROR_INFO, "Src_Init_User_Ptr == NULL !!\n" );

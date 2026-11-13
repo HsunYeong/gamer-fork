@@ -37,6 +37,9 @@ extern real (*d_FC_Mag_Half)[NCOMP_MAG][ FLU_NXT_P1*SQR(FLU_NXT) ];
 extern real (*d_EC_Ele     )[NCOMP_MAG][ CUBE(N_EC_ELE)          ];
 #endif
 #endif // FLU_SCHEME
+#if ( MODEL == HYDRO )
+extern real *d_mu2Temp_Table;
+#endif
 
 #if ( MODEL == ELBDM )
 extern bool (*d_IsCompletelyRefined);
@@ -102,6 +105,10 @@ void CUAPI_MemFree_Fluid( const int GPU_NStream )
 #  endif
 #  endif // FLU_SCHEME
 
+#  if ( MODEL == HYDRO )
+   if ( d_mu2Temp_Table       != NULL ) {  CUDA_CHECK_ERROR(  cudaFree( d_mu2Temp_Table       )  );  d_mu2Temp_Table       = NULL; }
+#  endif
+
 #  if ( MODEL == ELBDM )
    if ( d_IsCompletelyRefined != NULL ) {  CUDA_CHECK_ERROR (  cudaFree( d_IsCompletelyRefined)  );  d_IsCompletelyRefined = NULL; }
 #  endif
@@ -153,6 +160,10 @@ void CUAPI_MemFree_Fluid( const int GPU_NStream )
       if ( h_HasWaveCounterpart [t] != NULL ) {  CUDA_CHECK_ERROR(  cudaFreeHost( h_HasWaveCounterpart [t] )  ); h_HasWaveCounterpart  [t] = NULL; }
 #     endif
    } // for (int t=0; t<2; t++)
+
+#  if ( MODEL == HYDRO )
+   if ( h_mu2Temp_Table  != NULL ) {  CUDA_CHECK_ERROR(  cudaFreeHost ( h_mu2Temp_Table  )  );  h_mu2Temp_Table  = NULL; }
+#  endif
 
 #  if ( GRAMFE_SCHEME == GRAMFE_MATMUL )
    if ( h_GramFE_TimeEvo != NULL ) {  CUDA_CHECK_ERROR(  cudaFreeHost ( h_GramFE_TimeEvo )  );  h_GramFE_TimeEvo = NULL; }

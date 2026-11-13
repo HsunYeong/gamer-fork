@@ -51,6 +51,8 @@ struct SrcTerms_t
    bool   Any;
    bool   Deleptonization;
    bool   ExactCooling;
+   bool   CRCooling;
+   bool   CRDelayInjection;
    bool   User;
 
    double BoxCenter[3];
@@ -95,6 +97,32 @@ struct SrcTerms_t
    double   *EC_TEFc_DevPtr;
    double    EC_dtCoef;
    bool      EC_TCoolInit[NLEVEL];
+#  endif
+
+// cosmic ray cooling
+#  if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+   SrcFunc_t CRCool_FuncPtr;
+   SrcFunc_t CRCool_CPUPtr;
+#  ifdef GPU
+   SrcFunc_t CRCool_GPUPtr;
+#  endif
+   double   *CRCool_AuxArrayDevPtr_Flt;
+   int      *CRCool_AuxArrayDevPtr_Int;
+   double    CRCool_CoulombLoss;
+   double    CRCool_HadronicLoss;
+   real     *CRCool_mu2Temp_Table_DevPtr;
+#  endif
+
+// cosmic ray delay injection
+#  ifdef CR_DELAY_INJECTION
+   SrcFunc_t CRInj_FuncPtr;
+   SrcFunc_t CRInj_CPUPtr;
+#  ifdef GPU
+   SrcFunc_t CRInj_GPUPtr;
+#  endif
+   double   *CRInj_AuxArrayDevPtr_Flt;
+   int      *CRInj_AuxArrayDevPtr_Int;
+   double    CRInj_DelayTime;
 #  endif
 
 // user-specified source term

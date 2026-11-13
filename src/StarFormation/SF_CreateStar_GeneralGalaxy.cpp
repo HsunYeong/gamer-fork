@@ -379,7 +379,58 @@ void SF_CreateStar_GeneralGalaxy( const int lv, const real TimeNew, const real d
          GasMFracLeft = (real)1.0 - StarMFrac;
 
 //###REVISE: skip non-density fields (e.g., temperature, cooling time, potential)
-         for (int v=0; v<NCOMP_TOTAL; v++)   fluid[v][k][j][i] *= GasMFracLeft;
+#        ifdef MHD
+         const real Emag = MHD_GetCellCenteredBEnergyInPatch( lv, PID, i, j, k, amr->MagSg[lv] );
+         fluid[ENGY][k][j][i] -= Emag;
+#        endif
+#        ifdef COSMIC_RAY
+         const real E_CR = fluid[CRAY][k][j][i];
+         fluid[ENGY][k][j][i] -= E_CR;
+#        endif
+
+         for (int v=0; v<NCOMP_FLUID; v++)   fluid[v][k][j][i] *= GasMFracLeft;
+
+//       restore fields should not be scaled
+#        ifdef MHD
+         fluid[ENGY][k][j][i] += Emag;
+#        endif
+#        ifdef COSMIC_RAY
+         fluid[ENGY][k][j][i] += E_CR;
+#        endif
+
+#        ifdef DUAL_ENERGY
+         fluid[DUAL][k][j][i] *= POW( GasMFracLeft, 2.0-EoS_AuxArray_Flt[0] );
+#        endif
+
+#        ifdef SUPPORT_GRACKLE
+         if ( GRACKLE_PRIMORDIAL >= GRACKLE_PRI_CHE_NSPE6 ) {
+         fluid[Idx_e    ][k][j][i] *= GasMFracLeft;
+         fluid[Idx_HI   ][k][j][i] *= GasMFracLeft;
+         fluid[Idx_HII  ][k][j][i] *= GasMFracLeft;
+         fluid[Idx_HeI  ][k][j][i] *= GasMFracLeft;
+         fluid[Idx_HeII ][k][j][i] *= GasMFracLeft;
+         fluid[Idx_HeIII][k][j][i] *= GasMFracLeft;
+         }
+
+         if ( GRACKLE_PRIMORDIAL >= GRACKLE_PRI_CHE_NSPE9 ) {
+         fluid[Idx_HM   ][k][j][i] *= GasMFracLeft;
+         fluid[Idx_H2I  ][k][j][i] *= GasMFracLeft;
+         fluid[Idx_H2II ][k][j][i] *= GasMFracLeft;
+         }
+
+         if ( GRACKLE_PRIMORDIAL >= GRACKLE_PRI_CHE_NSPE12 ) {
+         fluid[Idx_DI   ][k][j][i] *= GasMFracLeft;
+         fluid[Idx_DII  ][k][j][i] *= GasMFracLeft;
+         fluid[Idx_HDI  ][k][j][i] *= GasMFracLeft;
+         }
+
+         if ( GRACKLE_METAL )
+         fluid[Idx_Metal][k][j][i] *= GasMFracLeft;
+
+         if ( GRACKLE_DUST )
+         fluid[Idx_Dust ][k][j][i] *= GasMFracLeft;
+#        endif
+
       } // i,j,k
 
 

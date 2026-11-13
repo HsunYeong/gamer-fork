@@ -35,6 +35,9 @@ SET_GLOBAL( FieldIdx_t Idx_ADV_SIGMA,     Idx_Undefined );
 SET_GLOBAL( FieldIdx_t Idx_ADV_VX,        Idx_Undefined );
 SET_GLOBAL( FieldIdx_t Idx_ADV_VY,        Idx_Undefined );
 SET_GLOBAL( FieldIdx_t Idx_ADV_VZ,        Idx_Undefined );
+#ifdef CR_DELAY_INJECTION
+SET_GLOBAL( FieldIdx_t Idx_CR_SC,         Idx_Undefined );
+#endif
 #endif
 #ifdef DUAL_ENERGY
 SET_GLOBAL( FieldIdx_t Idx_Dual,          Idx_Undefined );

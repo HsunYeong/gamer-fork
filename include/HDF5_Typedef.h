@@ -72,6 +72,7 @@ struct KeyInfo_t
    int    Magnetohydrodynamics;
    int    SRHydrodynamics;
    int    CosmicRay;
+   int    CR_TwoMoment;
 #  endif
 
    long   Step;
@@ -174,6 +175,7 @@ struct Makefile_t
    int Magnetohydrodynamics;
    int SRHydrodynamics;
    int CosmicRay;
+   int CR_TwoMoment;
    int EoS;
    int BarotropicEoS;
    int ExactCooling;
@@ -203,6 +205,10 @@ struct Makefile_t
 
 #  ifdef COSMIC_RAY
    int CR_Diffusion;
+#  endif
+
+#  ifdef FEEDBACK
+   int CR_DelayInjection;
 #  endif
 
 }; // struct Makefile_t
@@ -494,6 +500,9 @@ struct InputPara_t
 #  ifdef SUPPORT_GRACKLE
    double Dt__GrackleCooling;
 #  endif
+#  if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+   double Dt__CRCooling;
+#  endif
 #  ifdef COMOVING
    double Dt__MaxDeltaA;
 #  endif
@@ -669,6 +678,7 @@ struct InputPara_t
    double MinEint;
    double MinTemp;
    double MinEntr;
+   double MaxVel;
    int    Opt__CheckPresAfterFlu;
    int    Opt__LastResortFloor;
    int    JeansMinPres;
@@ -711,6 +721,17 @@ struct InputPara_t
    int    Src_EC_TEF_N;
    double Src_EC_dtCoef;
 #  endif
+#  if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+   int    Src_CRCooling;
+   double Src_CRCool_CoulombLoss;
+   double Src_CRCool_HadronicLoss;
+#  endif
+#  ifdef CR_DELAY_INJECTION
+   int    Src_CRDelayInjection;
+   double Src_CRInj_DelayTime;
+#  endif
+
+
 
 // Grackle
 #  ifdef SUPPORT_GRACKLE
@@ -786,6 +807,21 @@ struct InputPara_t
    double CR_Diffusion_ParaCoeff;
    double CR_Diffusion_PerpCoeff;
    double CR_Diffusion_MinB;
+#  endif
+
+#  ifdef CR_TWOMOMENT
+   bool   CR_Source;
+   double CR_SourceMinDens;
+   bool   CR_Stream;
+   bool   CR_EcSource;
+   double CR_Vmax;
+   double CR_Sigma;
+   double CR_SigmaPerp;
+   double CR_MaxOpacity;
+   double CR_TauAsymLim;
+   double CR_Taufact;
+   bool   CR_Vel_Flx_Flag;
+   double CR_CFL;
 #  endif
 
 // initialization

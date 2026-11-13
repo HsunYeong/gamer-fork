@@ -1175,6 +1175,18 @@ void Aux_TakeNote()
       fprintf( Note, "SRC_EC_TEF_N                   % d\n",      SrcTerms.EC_TEF_N         );
       fprintf( Note, "SRC_EC_DTCOEF                  % 14.7e\n",  SrcTerms.EC_dtCoef        ); }
 #     endif
+#     if ( MODEL == HYDRO )
+      fprintf( Note, "SRC_MU_T_TABLE_SIZE            % d\n",      SRC_MU_T_TABLE_SIZE       );
+#     endif
+#     if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+      fprintf( Note, "SRC_CR_COOLING                 % d\n",      SrcTerms.CRCooling           );
+      fprintf( Note, "SRC_CR_COULOMB_LOSS            % 14.7e\n",  SrcTerms.CRCool_CoulombLoss  );
+      fprintf( Note, "SRC_CR_HADRONIC_LOSS           % 14.7e\n",  SrcTerms.CRCool_HadronicLoss );
+#     endif
+#     ifdef CR_DELAY_INJECTION
+      fprintf( Note, "SRC_CR_DELAY_INJECTION         % d\n",      SrcTerms.CRDelayInjection );
+      fprintf( Note, "SRC_CR_DELAY__TIME             % 14.7e\n",  SrcTerms.CRInj_DelayTime  );
+#     endif
       fprintf( Note, "SRC_USER                       % d\n",      SrcTerms.User             );
       fprintf( Note, "SRC_GPU_NPGROUP                % d\n",      SRC_GPU_NPGROUP           );
       fprintf( Note, "***********************************************************************************\n" );
@@ -1295,6 +1307,26 @@ void Aux_TakeNote()
       fprintf( Note, "***********************************************************************************\n" );
       fprintf( Note, "\n\n");
 #     endif // #ifdef COSMIC_RAY
+
+
+//    record the parameters of two-moment cosmic ray
+#     ifdef CR_TWOMOMENT
+      fprintf( Note, "Parameters of Cosmic Rays\n" );
+      fprintf( Note, "***********************************************************************************\n" );
+      fprintf( Note, "CR_SOURCE                      % d\n",      CR_SOURCE               );
+      fprintf( Note, "CR_STREAM                      % d\n",      CR_STREAM               );
+      fprintf( Note, "CR_EC_SOURCE                   % d\n",      CR_EC_SOURCE            );
+      fprintf( Note, "CR_VMAX                        % 14.7e\n",  CR_VMAX                 );
+      fprintf( Note, "CR_SIGMA                       % 14.7e\n",  CR_SIGMA                );
+      fprintf( Note, "CR_SIGMA_PERP                  % 14.7e\n",  CR_SIGMA_PERP           );
+      fprintf( Note, "CR_MAX_OPACITY                 % 14.7e\n",  CR_MAX_OPACITY          );
+      fprintf( Note, "CR_TAU_ASYM_LIM                % 14.7e\n",  CR_TAU_ASYM_LIM         );
+      fprintf( Note, "CR_TAUFACT                     % 14.7e\n",  CR_TAUFACT              );
+      fprintf( Note, "CR_VEL_FLX_FLAG                % d\n",      CR_VEL_FLX_FLAG         );
+      fprintf( Note, "CR_CFL                         % 14.7e\n",  CR_CFL                  );
+      fprintf( Note, "***********************************************************************************\n" );
+      fprintf( Note, "\n\n");
+#     endif // #ifdef CR_TWOMOMENT
 
 
 //    record the parameters of Fluid solver in different models
@@ -1459,6 +1491,7 @@ void Aux_TakeNote()
       fprintf( Note, "MIN_EINT                       % 14.7e\n",  MIN_EINT                 );
       fprintf( Note, "MIN_TEMP                       % 14.7e\n",  MIN_TEMP                 );
       fprintf( Note, "MIN_ENTR                       % 14.7e\n",  MIN_ENTR                 );
+      fprintf( Note, "MAX_VEL                        % 14.7e\n",  MAX_VEL                  );
       fprintf( Note, "OPT__CHECK_PRES_AFTER_FLU      % d\n",      OPT__CHECK_PRES_AFTER_FLU);
       fprintf( Note, "OPT__LAST_RESORT_FLOOR         % d\n",      OPT__LAST_RESORT_FLOOR   );
       fprintf( Note, "JEANS_MIN_PRES                 % d\n",      JEANS_MIN_PRES           );

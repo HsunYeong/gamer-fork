@@ -160,8 +160,8 @@ real MHD_GetCellCenteredDivBInPatch( const int lv, const int PID, const int i, c
    AmpB = FABS(BxR) + FABS(BxL) + FABS(ByR) + FABS(ByL) + FABS(BzR) + FABS(BzL);
 
 // return 0 if B is zero on all 6 faces
-   if ( AmpB != (real)0.0 )   DivB = FABS( DivB/AmpB );
-
+//   if ( AmpB != (real)0.0 )   DivB = FABS( DivB/AmpB );
+   DivB = ( AmpB < CHECK_UNPHY_ROUNDING_FACTOR*MACHINE_EPSILON )? (real)0.0 : FABS( DivB/AmpB );
    return DivB;
 
 } // FUNCTION : MHD_GetCellCenteredDivBInPatch

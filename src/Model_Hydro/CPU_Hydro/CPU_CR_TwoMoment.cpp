@@ -1440,6 +1440,7 @@ void CR_TwoMomentSource_1stCorr( real OneCell[NCOMP_TOTAL],
    const bool CR_source    = MicroPhy->CR_source;      // flag to enable back-reaction to gas
    const bool CR_stream    = MicroPhy->CR_stream;      // flag to enable streaming
    const bool CR_Ec_source = MicroPhy->CR_Ec_source;   // flag to include the CR energy source term
+   const real CR_source_min_dens = MicroPhy->CR_source_min_dens;
 
 // 1. get the CR state
    real ec  = FMAX( OneCell[CR_E], TINY_NUMBER );
@@ -1586,7 +1587,7 @@ void CR_TwoMomentSource_1stCorr( real OneCell[NCOMP_TOTAL],
       new_ec = ec_old;
 
 // 13. back-reaction to gas momentum and energy
-   if ( CR_source ) {
+   if ( CR_source && rho > CR_source_min_dens ) {
 //    momentum change: delta_p = -(new_Fc - old_Fc) / vmax
       OneCell[MOMX] += -( newfr1 - fc1_old ) * invlim;
       OneCell[MOMY] += -( newfr2 - fc2_old ) * invlim;

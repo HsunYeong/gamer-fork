@@ -39,6 +39,14 @@ SET_GLOBAL( __constant__ int    c_Src_Dlep_AuxArray_Int[SRC_NAUX_DLEP] );
 SET_GLOBAL( __constant__ double c_Src_EC_AuxArray_Flt[SRC_NAUX_EC]     );
 SET_GLOBAL( __constant__ int    c_Src_EC_AuxArray_Int[SRC_NAUX_EC]     );
 #endif
+#if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+SET_GLOBAL( __constant__ double c_Src_CRCool_AuxArray_Flt[SRC_NAUX_CR] );
+SET_GLOBAL( __constant__ int    c_Src_CRCool_AuxArray_Int[SRC_NAUX_CR] );
+#endif
+#ifdef CR_DELAY_INJECTION
+SET_GLOBAL( __constant__ double c_Src_CRInj_AuxArray_Flt[SRC_NAUX_CR]  );
+SET_GLOBAL( __constant__ int    c_Src_CRInj_AuxArray_Int[SRC_NAUX_CR]  );
+#endif
 SET_GLOBAL( __constant__ double c_Src_User_AuxArray_Flt[SRC_NAUX_USER] );
 SET_GLOBAL( __constant__ int    c_Src_User_AuxArray_Int[SRC_NAUX_USER] );
 

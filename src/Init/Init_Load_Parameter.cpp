@@ -133,6 +133,9 @@ void Init_Load_Parameter()
 #  ifdef CR_DIFFUSION
    ReadPara->Add( "DT__CR_DIFFUSION",           &DT__CR_DIFFUSION,                3.0e-1,          0.0,           NoMax_double   );
 #  endif
+#  if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+   ReadPara->Add( "DT__CR_DIFFUSION",           &DT__CR_COOLING,                  1.0e-1,          0.0,           NoMax_double   );
+#  endif
 #  ifdef SUPPORT_GRACKLE
    ReadPara->Add( "DT__GRACKLE_COOLING",        &DT__GRACKLE_COOLING,            -1.0,             NoMin_double,  NoMax_double   );
 #  endif
@@ -250,6 +253,18 @@ void Init_Load_Parameter()
    ReadPara->Add( "SRC_EC_TEF_N",               &SrcTerms.EC_TEF_N,               1501,            1,             NoMax_int      );
    ReadPara->Add( "SRC_EC_DTCOEF",              &SrcTerms.EC_dtCoef,             -1.0,             NoMin_double,  NoMax_double   );
 #  endif
+#  if ( MODEL == HYDRO )
+   ReadPara->Add( "SRC_MU_T_TABLE_SIZE",        &SRC_MU_T_TABLE_SIZE,             1000,            1,             NoMax_int      );
+#  endif
+#  if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+   ReadPara->Add( "SRC_CR_COOLING",             &SrcTerms.CRCooling,              false,           Useless_bool,  Useless_bool   );
+   ReadPara->Add( "SRC_CR_COULOMB_LOSS",        &SrcTerms.CRCool_CoulombLoss,     1.65e-16,        Eps_double,    NoMax_double   );
+   ReadPara->Add( "SRC_CR_HADRONIC_LOSS",       &SrcTerms.CRCool_HadronicLoss,    5.86e-16,        Eps_double,    NoMax_double   );
+#  endif
+#  ifdef CR_DELAY_INJECTION
+   ReadPara->Add( "SRC_CR_DELAY_INJECTION",     &SrcTerms.CRDelayInjection,       false,           Useless_bool,  Useless_bool   );
+   ReadPara->Add( "SRC_CR_DELAY_TIME",          &SrcTerms.CRInj_DelayTime,        1.0e-3,          Eps_double,    NoMax_double   );
+#  endif
    ReadPara->Add( "SRC_USER",                   &SrcTerms.User,                   false,           Useless_bool,  Useless_bool   );
 // do not check SRC_GPU_NPGROUP since it may be reset by either Init_ResetParameter() or CUAPI_SetMemSize()
    ReadPara->Add( "SRC_GPU_NPGROUP",            &SRC_GPU_NPGROUP,                -1,               NoMin_int,     NoMax_int      );
@@ -335,8 +350,9 @@ void Init_Load_Parameter()
    ReadPara->Add( "CR_DIFF_MIN_B",              &CR_DIFF_MIN_B,                   0.0,             NoMin_double,  NoMax_double   );
 #  endif
 
-# ifdef CR_TWOMOMENT
+#  ifdef CR_TWOMOMENT
    ReadPara->Add( "CR_SOURCE",                  &CR_SOURCE,                       false,           Useless_bool,  Useless_bool   );
+   ReadPara->Add( "CR_SOURCE_MIN_DENS",         &CR_SOURCE_MIN_DENS,              1.0e-5,          Eps_double,    NoMax_double   );
    ReadPara->Add( "CR_STREAM",                  &CR_STREAM,                       true,            Useless_bool,  Useless_bool   );
    ReadPara->Add( "CR_EC_SOURCE",               &CR_EC_SOURCE,                    true,            Useless_bool,  Useless_bool   );
    ReadPara->Add( "CR_VMAX",                    &CR_VMAX,                         1e2,             0.0,           NoMax_double   );
@@ -347,7 +363,7 @@ void Init_Load_Parameter()
    ReadPara->Add( "CR_TAUFACT",                 &CR_TAUFACT,                      1.0,             0.0,           NoMax_double   );
    ReadPara->Add( "CR_VEL_FLX_FLAG",            &CR_VEL_FLX_FLAG,                 false,           Useless_bool,  Useless_bool   );
    ReadPara->Add( "CR_CFL",                     &CR_CFL,                          0.3,             0.0,           NoMax_double   );
-# endif
+#  endif
 
 // fluid solvers in HYDRO
 #  if ( MODEL == HYDRO )
@@ -435,6 +451,7 @@ void Init_Load_Parameter()
    ReadPara->Add( "MIN_EINT",                   &MIN_EINT,                        0.0,             0.0,           NoMax_double   );
    ReadPara->Add( "MIN_TEMP",                   &MIN_TEMP,                        0.0,             0.0,           NoMax_double   );
    ReadPara->Add( "MIN_ENTR",                   &MIN_ENTR,                        0.0,             0.0,           NoMax_double   );
+   ReadPara->Add( "MAX_VEL",                    &MAX_VEL,                         1.0,             Eps_double,    NoMax_double   );
    ReadPara->Add( "JEANS_MIN_PRES",             &JEANS_MIN_PRES,                  false,           Useless_bool,  Useless_bool   );
    ReadPara->Add( "JEANS_MIN_PRES_LEVEL",       &JEANS_MIN_PRES_LEVEL,           -1,               NoMin_int,     NLEVEL-1       );
    ReadPara->Add( "JEANS_MIN_PRES_NCELL",       &JEANS_MIN_PRES_NCELL,            4,               1,             NoMax_int      );

@@ -1,7 +1,7 @@
 #include "GAMER.h"
 
 extern double Mis_GetTimeStep_ExactCooling( const int lv, const double dTime_dt );
-
+extern double Src_GetTimeStep_CRCooling( const int lv );
 
 
 //-------------------------------------------------------------------------------------------------------
@@ -261,7 +261,18 @@ double Mis_GetTimeStep( const int lv, const double dTime_SyncFaLv, const double 
 #  endif
 
 
-// 1.12 CRITERION TWELVE : cosmic ray streaming reduced speed of light (MIGHT BE REDUNDANT WITH CRITERION ONE??)
+// 1.12 CRITERION ELEVEN : cosmic ray cooling/heating source term
+// =============================================================================================================
+#if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+   if ( SrcTerms.CRCooling  &&  DT__CR_COOLING >= 0.0 )
+   {
+      dTime[NdTime] = dTime_dt * Src_GetTimeStep_CRCooling( lv );
+      sprintf( dTime_Name[NdTime++], "%s", "CRCooling" );
+   }
+#  endif
+
+
+// 1.13 CRITERION TWELVE : cosmic ray streaming reduced speed of light (MIGHT BE REDUNDANT WITH CRITERION ONE??)
 // =============================================================================================================
 // --> always >= the CR criterion CR_CFL*dh/max(|v|+c_fast, CR_VMAX) in CRITERION ONE (see CPU_dtSolver_HydroCFL.cpp)
 // --> not required for OPT__FREEZE_FLUID either since it also freezes CRs (dt = 0 in InvokeSolver.cpp)

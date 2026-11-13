@@ -421,6 +421,12 @@ int FB_Resolved_SNeII( const int lv, const double TimeNew, const double TimeOld,
          if ( UseMetal )
          Fluid_Out[Idx_Metal][k][j][i] += SNII_DepositedMetal                   * fbDepositWeighting[fbDiameterMinus1][k_w][j_w][i_w] / dv;
 
+#        ifdef CR_DELAY_INJECTION
+//       store cosmic ray energy in a passive scalar
+         if ( SrcTerms.CRDelayInjection )
+         Fluid_Out[CR_SC    ][k][j][i] += SNII_DepositedCREnergy                * fbDepositWeighting[fbDiameterMinus1][k_w][j_w][i_w] / dv;
+         else // inject cosmic ray instantaneously
+#        endif
 #        ifdef COSMIC_RAY
          Fluid_Out[CRAY     ][k][j][i] += SNII_DepositedCREnergy                * fbDepositWeighting[fbDiameterMinus1][k_w][j_w][i_w] / dv;
          Fluid_Out[ENGY     ][k][j][i] += SNII_DepositedCREnergy                * fbDepositWeighting[fbDiameterMinus1][k_w][j_w][i_w] / dv;

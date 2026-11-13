@@ -112,7 +112,7 @@ bool                 OPT__OUTPUT_DIVVEL, OPT__OUTPUT_MACH, OPT__OUTPUT_PRES, OPT
 bool                 OPT__OUTPUT_TEMP, OPT__OUTPUT_ENTR, OPT__INT_PRIM;
 int                  OPT__CK_NEGATIVE, JEANS_MIN_PRES_LEVEL, JEANS_MIN_PRES_NCELL, OPT__CHECK_PRES_AFTER_FLU;
 int                  MINMOD_MAX_ITER;
-double               MIN_DENS, MIN_PRES, MIN_EINT, MIN_TEMP, MIN_ENTR;
+double               MIN_DENS, MIN_PRES, MIN_EINT, MIN_TEMP, MIN_ENTR, MAX_VEL;
 #ifdef DUAL_ENERGY
 double               DUAL_ENERGY_SWITCH;
 bool                 OPT__OUTPUT_DUAL_STATUS;
@@ -357,6 +357,14 @@ int        Src_Dlep_AuxArray_Int[SRC_NAUX_DLEP];
 double     Src_EC_AuxArray_Flt[SRC_NAUX_EC];
 int        Src_EC_AuxArray_Int[SRC_NAUX_EC];
 #endif
+#if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+double     Src_CRCool_AuxArray_Flt[SRC_NAUX_CR];
+int        Src_CRCool_AuxArray_Int[SRC_NAUX_CR];
+#endif
+#ifdef CR_DELAY_INJECTION
+double     Src_CRInj_AuxArray_Flt[SRC_NAUX_CR];
+int        Src_CRInj_AuxArray_Int[SRC_NAUX_CR];
+#endif
 double     Src_User_AuxArray_Flt[SRC_NAUX_USER];
 int        Src_User_AuxArray_Int[SRC_NAUX_USER];
 
@@ -416,9 +424,10 @@ double CR_DIFF_MIN_B;
 
 // c. cosmic-ray two-moment
 #ifdef CR_TWOMOMENT
-bool CR_SOURCE;
-bool CR_STREAM;
-bool CR_EC_SOURCE;
+bool   CR_SOURCE;
+double CR_SOURCE_MIN_DENS;
+bool   CR_STREAM;
+bool   CR_EC_SOURCE;
 double CR_VMAX;
 double CR_SIGMA;
 double CR_SIGMA_PERP;
@@ -429,6 +438,20 @@ bool   CR_VEL_FLX_FLAG;
 double CR_CFL;
 #endif
 
+#if ( MODEL == HYDRO )
+int    SRC_MU_T_TABLE_SIZE;
+#endif
+
+// CR cooling source term
+#if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+double DT__CR_COOLING;
+double SRC_CR_COULOMB_LOSS;
+double SRC_CR_HADRONIC_LOSS;
+#endif
+
+#ifdef CR_DELAY_INJECTION
+double SRC_CR_DELAY_TIME;
+#endif
 
 // 3. CPU (host) arrays for transferring data between CPU and GPU
 // =======================================================================================================
@@ -527,8 +550,9 @@ double  *h_SrcEC_TEF_lambda                                          = NULL;
 double  *h_SrcEC_TEF_alpha                                           = NULL;
 double  *h_SrcEC_TEFc                                                = NULL;
 #endif
-
-
+#if ( MODEL == HYDRO )
+real    *h_mu2Temp_Table                                             = NULL;
+#endif
 
 // 4. GPU (device) global memory arrays
 // =======================================================================================================
@@ -622,6 +646,9 @@ real    *d_SrcDlepProf_Radius                                        = NULL;
 double  *d_SrcEC_TEF_lambda                                          = NULL;
 double  *d_SrcEC_TEF_alpha                                           = NULL;
 double  *d_SrcEC_TEFc                                                = NULL;
+#endif
+#if ( MODEL == HYDRO )
+real    *d_mu2Temp_Table                                             = NULL;
 #endif
 
 #endif // #ifdef GPU

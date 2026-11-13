@@ -35,6 +35,7 @@ void Microphysics_Init()
 
 #  ifdef CR_TWOMOMENT
    MicroPhy.CR_source          = CR_SOURCE;
+   MicroPhy.CR_source_min_dens = CR_SOURCE_MIN_DENS;
    MicroPhy.CR_stream          = CR_STREAM;
    MicroPhy.CR_Ec_source       = CR_EC_SOURCE;
    MicroPhy.CR_vmax            = CR_VMAX;

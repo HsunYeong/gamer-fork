@@ -1018,6 +1018,9 @@ void Aux_Check_Parameter()
    else
       Aux_Message( stderr, "WARNING : MIN_ENTR (%13.7e) is on --> please ensure that this value is reasonable !!\n", MIN_ENTR );
 
+   if ( MAX_VEL != 1.0 )
+      Aux_Message( stderr, "WARNING : MAX_VEL = %13.7e speed of light --> please ensure that this value is reasonable !!\n", MAX_VEL );
+
 #  if (  defined LR_EINT  &&  ( EOS == EOS_GAMMA || EOS == EOS_ISOTHERMAL )  )
       Aux_Message( stderr, "WARNING : LR_EINT is not recommended for EOS_GAMMA/EOS_ISOTHERMAL !!\n" );
 #  endif
@@ -2078,6 +2081,26 @@ void Aux_Check_Parameter()
    } // if ( MPI_Rank == 0 )
 
 #endif // ifdef CR_TWOMOMENT
+
+
+// cosmic-ray cooling
+// =======================================================================================
+#if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+
+// errors
+// ------------------------------
+#  if ( !defined COSMIC_RAY  &&  !defined CR_TWOMOMENT )
+#     error : ERROR : must enable COSMIC_RAY for CR_TWOMOMENT !!
+#  endif
+
+// warning
+// ------------------------------
+   if ( MPI_Rank == 0 ) {
+      if ( DT__CR_COOLING < 0.0  ||  DT__CR_COOLING > 1.0 )
+         Aux_Message( stderr, "WARNING : DT__CR_COOLING (%14.7e) is not within the normal range [0...1] !!\n", DT__CR_COOLING );
+   } // if ( MPI_Rank == 0 )
+
+#endif // if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
 
 
    if ( MPI_Rank == 0 )    Aux_Message( stdout, "Aux_Check_Parameter ... done\n" );

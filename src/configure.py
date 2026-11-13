@@ -714,6 +714,12 @@ def load_arguments( sys_setting : SystemSetting ):
                          help="Enable cosmic-ray two-moment method. Must enable <--mhd> and <--eos=GAMMA>.\n"
                        )
 
+    parser.add_argument( "--cr_delay_injection", type=str2bool, metavar="BOOLEAN", gamer_name="CR_DELAY_INJECTION",
+                         default=False,
+                         depend={"feedback":True},
+                         help="Enable cosmic-ray delay injection from feedback. Must enable <--feedback>.\n"
+                       )
+
     # B. miscellaneous options
     parser.add_argument( "--nlevel", type=int, metavar="INTEGER", gamer_name="NLEVEL",
                          default=10,
@@ -1115,6 +1121,11 @@ def validation( paths, depends, constraints, **kwargs ):
     if kwargs["rng"] != "RNG_CPP11" and sys.platform == "darwin":
         LOGGER.error("<--rng=RNG_CPP11> is required for macOS.")
         success = False
+
+    if kwargs["cr_delay_injection"]:
+        if not kwargs["cosmic_ray"] and not kwargs["cr_two_moment"]:
+            LOGGER.error("<--cr_delay_injection> requires either <--cosmic_ray> or <--cr_two_moment>.")
+            success = False
 
     # C. parallelization and flags
     if kwargs["gpu"]:

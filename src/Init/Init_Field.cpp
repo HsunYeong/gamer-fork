@@ -144,6 +144,11 @@ void Init_Field()
 // 4. must put all built-in scalars at the END of the field list and with the same order as their
 //    corresponding symbolic constants (e.g., DUAL/CRAY) defined in Macro.h
 //    --> as we still rely on these constants (e.g., DENS, DUAL) in the fluid solvers
+// CR passive scalar to avoid instantaneous injection
+#  ifdef CR_DELAY_INJECTION
+   Idx_CR_SC     = AddField( "CR_SC",     FIXUP_FLUX_YES, FIXUP_REST_YES, FLOOR_YES, NORMALIZE_NO,  INTERP_FRAC_YES );
+#  endif
+
 #  ifdef CR_TWOMOMENT
 // CR streaming advection fields (could be optimized for CR streaming only. Ref: gamer-project/gamer/#548)
    Idx_ADV_VZ    = AddField( "ADV_VZ",    FIXUP_FLUX_NO, FIXUP_REST_YES, FLOOR_NO, NORMALIZE_NO, INTERP_FRAC_NO );

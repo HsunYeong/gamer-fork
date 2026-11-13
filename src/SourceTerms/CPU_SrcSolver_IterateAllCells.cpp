@@ -121,6 +121,18 @@ void CPU_SrcSolver_IterateAllCells(
                                  SrcTerms.EC_AuxArrayDevPtr_Flt, SrcTerms.EC_AuxArrayDevPtr_Int );
 #        endif
 
+#        if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+         if ( SrcTerms.CRCooling )
+            SrcTerms.CRCool_FuncPtr( fluid, B, &SrcTerms, dt, dh, x, y, z, TimeNew, TimeOld, MinDens, MinPres, MinEint, PassiveFloor, &EoS,
+                                     SrcTerms.CRCool_AuxArrayDevPtr_Flt, SrcTerms.CRCool_AuxArrayDevPtr_Int );
+#        endif
+
+#        ifdef CR_DELAY_INJECTION
+         if ( SrcTerms.CRDelayInjection )
+            SrcTerms.CRInj_FuncPtr( fluid, B, &SrcTerms, dt, dh, x, y, z, TimeNew, TimeOld, MinDens, MinPres, MinEint, PassiveFloor, &EoS,
+                                    SrcTerms.CRInj_AuxArrayDevPtr_Flt, SrcTerms.CRInj_AuxArrayDevPtr_Int );
+#        endif
+
 //       (3) user-defined
          if ( SrcTerms.User )
             SrcTerms.User_FuncPtr( fluid, B, &SrcTerms, dt, dh, x, y, z, TimeNew, TimeOld, MinDens, MinPres, MinEint, PassiveFloor, &EoS,

@@ -2106,6 +2106,9 @@ void Check_InputPara( const char *FileName, const int FormatVersion )
 #  ifdef SUPPORT_GRACKLE
    LoadField( "Dt__GrackleCooling",      &RS.Dt__GrackleCooling,      SID, TID, NonFatal, &RT.Dt__GrackleCooling,       1, NonFatal );
 #  endif
+#  if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+   LoadField( "Dt__CRCooling",           &RS.Dt__CRCooling,           SID, TID, NonFatal, &RT.Dt__CRCooling,            1, NonFatal );
+#  endif
 #  ifdef COMOVING
    LoadField( "Dt__MaxDeltaA",           &RS.Dt__MaxDeltaA,           SID, TID, NonFatal, &RT.Dt__MaxDeltaA,            1, NonFatal );
 #  endif
@@ -2270,6 +2273,7 @@ void Check_InputPara( const char *FileName, const int FormatVersion )
    LoadField( "MinEint",                 &RS.MinEint,                 SID, TID, NonFatal, &RT.MinEint,                  1, NonFatal );
    LoadField( "MinTemp",                 &RS.MinTemp,                 SID, TID, NonFatal, &RT.MinTemp,                  1, NonFatal );
    LoadField( "MinEntr",                 &RS.MinEntr,                 SID, TID, NonFatal, &RT.MinEntr,                  1, NonFatal );
+   LoadField( "MaxVel",                  &RS.MaxVel,                  SID, TID, NonFatal, &RT.MaxVel,                   1, NonFatal );
    LoadField( "Opt__CheckPresAfterFlu",  &RS.Opt__CheckPresAfterFlu,  SID, TID, NonFatal, &RT.Opt__CheckPresAfterFlu,   1, NonFatal );
    LoadField( "Opt__LastResortFloor",    &RS.Opt__LastResortFloor,    SID, TID, NonFatal, &RT.Opt__LastResortFloor,     1, NonFatal );
    LoadField( "JeansMinPres",            &RS.JeansMinPres,            SID, TID, NonFatal, &RT.JeansMinPres,             1, NonFatal );
@@ -2312,6 +2316,16 @@ void Check_InputPara( const char *FileName, const int FormatVersion )
    LoadField( "Src_EC_TEF_N",            &RS.Src_EC_TEF_N,            SID, TID, NonFatal, &RT.Src_EC_TEF_N,             1, NonFatal );
    LoadField( "Src_EC_dtCoef",           &RS.Src_EC_dtCoef,           SID, TID, NonFatal, &RT.Src_EC_dtCoef,            1, NonFatal );
 #  endif
+#  if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+   LoadField( "Src_CRCooling",           &RS.Src_CRCooling,           SID, TID, NonFatal, &RT.Src_CRCooling,            1, NonFatal );
+   LoadField( "Src_CRCool_CoulombLoss",  &RS.Src_CRCool_CoulombLoss,  SID, TID, NonFatal, &RT.Src_CRCool_CoulombLoss,   1, NonFatal );
+   LoadField( "Src_CRCool_HadronicLoss", &RS.Src_CRCool_HadronicLoss, SID, TID, NonFatal, &RT.Src_CRCool_HadronicLoss,  1, NonFatal );
+#  endif
+#  ifdef CR_DELAY_INJECTION
+   LoadField( "Src_CRDelayInjection",    &RS.Src_CRDelayInjection,    SID, TID, NonFatal, &RT.Src_CRDelayInjection,     1, NonFatal );
+   LoadField( "Src_CRInj_DelayTime",     &RS.Src_CRInj_DelayTime,     SID, TID, NonFatal, &RT.Src_CRInj_DelayTime,      1, NonFatal );
+#  endif
+
 
 // Grackle
 #  ifdef SUPPORT_GRACKLE
@@ -2386,6 +2400,22 @@ void Check_InputPara( const char *FileName, const int FormatVersion )
    LoadField( "CR_Diffusion_MinB",       &RS.CR_Diffusion_MinB,       SID, TID, NonFatal, &RT.CR_Diffusion_MinB,        1, NonFatal );
 #  endif
 #  endif // #ifdef COSMIC_RAY
+
+#  ifdef CR_TWOMOMENT
+   LoadField( "CR_Source",               &RS.CR_Source,               SID, TID, NonFatal, &RT.CR_Source,                1, NonFatal );
+   LoadField( "CR_SourceMinDens",        &RS.CR_SourceMinDens,        SID, TID, NonFatal, &RT.CR_SourceMinDens,         1, NonFatal );
+   LoadField( "CR_Stream",               &RS.CR_Stream,               SID, TID, NonFatal, &RT.CR_Stream,                1, NonFatal );
+   LoadField( "CR_EcSource",             &RS.CR_EcSource,             SID, TID, NonFatal, &RT.CR_EcSource,              1, NonFatal );
+   LoadField( "CR_Vmax",                 &RS.CR_Vmax,                 SID, TID, NonFatal, &RT.CR_Vmax,                  1, NonFatal );
+   LoadField( "CR_Sigma",                &RS.CR_Sigma,                SID, TID, NonFatal, &RT.CR_Sigma,                 1, NonFatal );
+   LoadField( "CR_SigmaPerp",            &RS.CR_SigmaPerp,            SID, TID, NonFatal, &RT.CR_SigmaPerp,             1, NonFatal );
+   LoadField( "CR_MaxOpacity",           &RS.CR_MaxOpacity,           SID, TID, NonFatal, &RT.CR_MaxOpacity,            1, NonFatal );
+   LoadField( "CR_TauAsymLim",           &RS.CR_TauAsymLim,           SID, TID, NonFatal, &RT.CR_TauAsymLim,            1, NonFatal );
+   LoadField( "CR_Taufact",              &RS.CR_Taufact,              SID, TID, NonFatal, &RT.CR_Taufact,               1, NonFatal );
+   LoadField( "CR_Vel_Flx_Flag",         &RS.CR_Vel_Flx_Flag,         SID, TID, NonFatal, &RT.CR_Vel_Flx_Flag,          1, NonFatal );
+   LoadField( "CR_CFL",                  &RS.CR_CFL,                  SID, TID, NonFatal, &RT.CR_CFL,                   1, NonFatal );
+#  endif
+
 
 // initialization
    LoadField( "Opt__Init",               &RS.Opt__Init,               SID, TID, NonFatal, &RT.Opt__Init,                1, NonFatal );

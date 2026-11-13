@@ -9,6 +9,12 @@ void Src_End_Deleptonization();
 #ifdef EXACT_COOLING
 void Src_End_ExactCooling();
 #endif
+#if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+void Src_End_CRCooling();
+#endif
+#ifdef CR_DELAY_INJECTION
+void Src_End_CRDelayInjection();
+#endif
 
 // this function pointer can be set by a test problem initializer for a non-built-in source term
 void (*Src_End_User_Ptr)() = NULL;
@@ -41,6 +47,16 @@ void Src_End()
 #  ifdef EXACT_COOLING
    if ( SrcTerms.ExactCooling )
       Src_End_ExactCooling();
+#  endif
+
+#  if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+   if ( SrcTerms.CRCooling )
+      Src_End_CRCooling();
+#  endif
+
+#  ifdef CR_DELAY_INJECTION
+   if ( SrcTerms.CRDelayInjection )
+      Src_End_CRDelayInjection();
 #  endif
 
 // users may not define Src_End_User_Ptr

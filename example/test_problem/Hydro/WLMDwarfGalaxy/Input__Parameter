@@ -96,6 +96,7 @@ DT__PARVEL_MAX               -1.0         # dt criterion: maximum allowed dt fro
 DT__PARACC                    0.0         # dt criterion: particle acceleration safety factor (0=off) [0.5] ##STORE_PAR_ACC ONLY##
 DT__GRACKLE_COOLING          -1.0         # dt criterion: factor for Grackle cooling time (<0=off) [-1.0] ##SUPPORT_GRACKLE only##
 DT__CR_DIFFUSION              0.3         # dt criterion: cosmic-ray diffusion CFL factor [0.3] ##CR_DIFFUSION only##
+DT__CR_COOLING                0.1         # dt criterion: cosmic-ray cooling factor [0.1] ##COSMIC_RAY or CR_TWOMOMENT only##
 DT__MAX_DELTA_A               0.01        # dt criterion: maximum variation of the cosmic scale factor [0.01]
 DT__SYNC_PARENT_LV            0.05        # dt criterion: allow dt to adjust by (1.0+DT__SYNC_PARENT) in order to synchronize
                                           #               with the parent level (for OPT__DT_LEVEL==3 only) [0.1]
@@ -174,6 +175,20 @@ OPT__LB_EXCHANGE_FATHER       1           # exchange all cells of all father pat
 
 
 
+# source terms
+SRC_DELEPTONIZATION           0           # deleptonization (for simulations of stellar core collapse) [0] ##HYDRO ONLY##
+SRC_EXACTCOOLING              0           # exact cooling scheme from Townsend (2009) [0] ##HYDRO and EXACT_COOLING ONLY##
+SRC_EC_TEF_N                  1501        # exact-cooling: number of points for lambda(T) sampling in LOG [1501]
+SRC_EC_DTCOEF                -1.0         # exact-cooling: safety factor of the cooling time-step (<0=off) [-1.0]
+SRC_CR_COOLING                1           # enable cosmic ray cooling (Coulomb collision and hadronic collision) [0]
+SRC_CR_COULOMB_LOSS           1.65e-16    # coulomb loss (might consider hard coding)
+SRC_CR_HADRONIC_LOSS          5.86e-16    # hadronic loss
+SRC_CR_DELAY_INJECTION        0           # store CR energy from feedback to a passive scalar temporary to improve stability [0]
+SRC_CR_DELAY_TIME             4.0e-5      # time scale (in code unit) to gradually inject CR energy from SNe feedback (<0: intantaneous injection) [1.0e-3]
+SRC_USER                      0           # user-defined source terms -> edit "Src_User.cpp" [0]
+SRC_GPU_NPGROUP              -1           # number of patch groups sent into the CPU/GPU source-term solver (<=0=auto) [-1]
+
+
 # Grackle library for chemistry and radiative cooling (SUPPORT_GRACKLE only)
 GRACKLE_ACTIVATE              1           # enable Grackle [1]
 GRACKLE_VERBOSE               1           # map to "grackle_verbose" [1]
@@ -227,15 +242,33 @@ FB_RESOLVED_SNEII_EJECT_ENGY  1.0e51      # ejected internal energy of each SNeI
 FB_RESOLVED_SNEII_EJECT_MASS  5.0         # ejected total mass of each SNeII explosion (in Msun) (for FB_RESOLVED_SNEII only) [0.0]
 FB_RESOLVED_SNEII_EJECT_METAL 0.01        # ejected metal mass of each SNeII explosion (in Msun) (for FB_RESOLVED_SNEII only) [0.0]
 FB_RESOLVED_SNEII_MIN_M_GAS   10.0        # minimum mass of gas in the environment of SNeII to apply feedback (in Msun) (for FB_RESOLVED_SNEII only) [0.0]
+FB_RESOLVED_SNEII_CRAY_RATIO  0.1         # ratio of cosmic ray energy to total internal energy of each SNeII explosion (for FB_RESOLVED_SNEII and COSMIC_RAY only) [0.1]
 FB_RESOLVED_SNEII_RECORD      1           # record the SNeII explosion info (for FB_RESOLVED_SNEII only) [0]
 
 
 # cosmic rays (COSMIC_RAY only)
 GAMMA_CR                      1.333333333 # effective adiabatic index of cosmic rays [4.0/3.0]
-CR_DIFF_PARA                  0.05        # cosmic-ray diffusion coefficients parallel/perpendicular to the
+CR_DIFF_PARA                  32.40778849 # cosmic-ray diffusion coefficients parallel/perpendicular to the
 CR_DIFF_PERP                  0.0         # magnetic field [0.0] ##CR_DIFFUSION only##
 CR_DIFF_MIN_B                 0.0         # disable diffusion locally when B field amplitude is smaller than this threshold (<=0=off) [0.0] ##CR_DIFFUSION only##
 
+# cosmic rays with two-moment method (CR_TWOMOMENT only)
+# --> GAMMA_CR is used only by the classic module (COSMIC_RAY)
+#     the two-moment module (CR_TWOMOMENT) hardcodes P_cr = E_cr/3 (i.e., gamma_cr = 4/3)
+CR_SOURCE                     1           # Include source feedback [0]
+CR_SOURCE_MIN_DENS            3.5e-8      # gas density threshhold to decouple gas and CR
+CR_STREAM                     1           # Turn on streaming [1]
+CR_EC_SOURCE                  1           # include the CR-energy source term; 0 solves the conservative
+                                          # dEc/dt = -div(Fc) (Eq. 19 of Jiang & Oh 2018, streaming tests) [1]
+CR_VMAX                       2e3         # Maximum velocity (effective speed of light) [1e2]
+CR_SIGMA                      1.028559333e-2 # inverse diffusion coefficient in PAPER units: kappa = 1/(3*CR_SIGMA) [1e8]
+                                          # (internal/Athena-input sigma = CR_SIGMA*CR_VMAX)
+CR_SIGMA_PERP                 1e8         # perpendicular to B, same units as CR_SIGMA [1e8]
+CR_MAX_OPACITY                1e10        # Maximum opacity for cosmic-ray streaming [1e10]
+CR_TAU_ASYM_LIM               1e-3        # optical depth limit for asymptotic expansion [1e-3]
+CR_TAUFACT                    1.0         # tau factor for optical depth calculation [1.0]
+CR_VEL_FLX_FLAG               0           # add CR sound speed to v_diff [0]
+CR_CFL                        0.3         # CFL safety factor for two-moment cosmic-ray [0.3]
 
 # fluid solver in HYDRO (MODEL==HYDRO only)
 GAMMA                         1.666666667 # ratio of specific heats (i.e., adiabatic index) [5.0/3.0] ##EOS_GAMMA ONLY##
@@ -304,6 +337,7 @@ OPT__INIT_BFIELD_BYVECPOT     0           # initialize the magnetic field from v
                                           # (0=off, 1=external disk file named "B_IC", see tool/inits/gen_vec_pot.py for example, 2=function) [0] ##MHD ONLY##
 RESTART_LOAD_NRANK            8           # number of parallel I/O (i.e., number of MPI ranks) for restart [1]
 OPT__RESTART_RESET            0           # reset some simulation status parameters (e.g., current step and time) during restart [0]
+OPT__RESTART_CHANGE_NCOMP     0           # allow restart with different NCOMP_PASSIVE, fields not found in RESTART file will be zero initialized [0]
 OPT__UM_IC_LEVEL              0           # starting AMR level in UM_IC [0]
 OPT__UM_IC_NLEVEL             9           # number of AMR levels UM_IC [1] --> edit "Input__UM_IC_RefineRegion" if >1
 OPT__UM_IC_NVAR              -1           # number of variables in UM_IC: (1~NCOMP_TOTAL; <=0=auto) [HYDRO=5+passive/ELBDM=2]

@@ -215,8 +215,14 @@
 #  define NCOMP_PASSIVE_BUILTIN2    0
 # endif
 
+# ifdef CR_DELAY_INJECTION
+#  define NCOMP_PASSIVE_BUILTIN3    1
+# else
+#  define NCOMP_PASSIVE_BUILTIN3    0
+# endif
+
 // total number of built-in scalars
-#  define NCOMP_PASSIVE_BUILTIN     ( NCOMP_PASSIVE_BUILTIN0 + NCOMP_PASSIVE_BUILTIN1 + NCOMP_PASSIVE_BUILTIN2 )
+#  define NCOMP_PASSIVE_BUILTIN     ( NCOMP_PASSIVE_BUILTIN0 + NCOMP_PASSIVE_BUILTIN1 + NCOMP_PASSIVE_BUILTIN2 + NCOMP_PASSIVE_BUILTIN3 )
 
 #endif // #if ( MODEL == HYDRO )
 
@@ -355,6 +361,14 @@
 #  define PASSIVE_NEXT_IDX4   ( PASSIVE_NEXT_IDX3 )
 # endif
 
+# ifdef CR_DELAY_INJECTION
+#  define CR_SC               ( PASSIVE_NEXT_IDX4 )
+#  define PASSIVE_NEXT_IDX5   ( CR_SC - 1         )
+# else
+#  define PASSIVE_NEXT_IDX5   ( PASSIVE_NEXT_IDX4 )
+# endif
+
+
 #endif // #if ( NCOMP_PASSIVE > 0 )
 
 // field indices of magnetic --> element of [0 ... NCOMP_MAG-1]
@@ -412,6 +426,13 @@
 #  define FLUX_NEXT_IDX4   ( FLUX_NEXT_IDX3     )
 # endif
 
+# ifdef CR_DELAY_INJECTION
+#  define FLUX_CR_SC       ( FLUX_NEXT_IDX4  )
+#  define FLUX_NEXT_IDX5   ( FLUX_CR_SC - 1  )
+# else
+#  define FLUX_NEXT_IDX5   ( FLUX_NEXT_IDX4  )
+# endif
+
 #endif // #if ( NCOMP_PASSIVE > 0 )
 
 // bitwise field indices
@@ -447,6 +468,10 @@
 #  define _ADV_VX             ( 1L << ADV_VX )
 #  define _ADV_VY             ( 1L << ADV_VY )
 #  define _ADV_VZ             ( 1L << ADV_VZ )
+# endif
+
+# ifdef CR_DELAY_INJECTION
+#  define _CR_SC              ( 1L << CR_SC )
 # endif
 
 #endif // #if ( NCOMP_PASSIVE > 0 )
@@ -944,7 +969,7 @@
 // --> can be changed manually
 // --> set to 0 if applicable to improve performance
 #ifdef FEEDBACK
-#        define FB_GHOST_SIZE       0
+#        define FB_GHOST_SIZE       8
 #endif
 
 
@@ -1017,6 +1042,9 @@
 #  define SRC_NAUX_EC            10    // SrcTerms.EC_AuxArray_Flt/Int[]
 #else
 #  define SRC_NAUX_EC            0
+#endif
+#if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+#  define SRC_NAUX_CR            4     // SrcTerms.User_AuxArray_Flt/Int[]
 #endif
 #  define SRC_NAUX_USER          10    // SrcTerms.User_AuxArray_Flt/Int[]
 
@@ -1267,6 +1295,7 @@
 #  define   SIN( a )         sin( a )
 #  define   COS( a )         cos( a )
 #  define   LOG( a )         log( a )
+#  define LOG10( a )       log10( a )
 #  define   EXP( a )         exp( a )
 #  define  ATAN( a )        atan( a )
 #  define FLOOR( a )       floor( a )
@@ -1282,6 +1311,7 @@
 #  define   SIN( a )         sinf( a )
 #  define   COS( a )         cosf( a )
 #  define   LOG( a )         logf( a )
+#  define LOG10( a )       log10f( a )
 #  define   EXP( a )         expf( a )
 #  define  ATAN( a )        atanf( a )
 #  define FLOOR( a )       floorf( a )

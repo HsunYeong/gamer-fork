@@ -122,7 +122,7 @@ extern bool             OPT__OUTPUT_DIVVEL, OPT__OUTPUT_MACH, OPT__OUTPUT_PRES, 
 extern bool             OPT__OUTPUT_TEMP, OPT__OUTPUT_ENTR, OPT__INT_PRIM;
 extern int              OPT__CK_NEGATIVE, JEANS_MIN_PRES_LEVEL, JEANS_MIN_PRES_NCELL, OPT__CHECK_PRES_AFTER_FLU;
 extern int              MINMOD_MAX_ITER;
-extern double           MIN_DENS, MIN_PRES, MIN_EINT, MIN_TEMP, MIN_ENTR;
+extern double           MIN_DENS, MIN_PRES, MIN_EINT, MIN_TEMP, MIN_ENTR, MAX_VEL;
 #ifdef DUAL_ENERGY
 extern double           DUAL_ENERGY_SWITCH;
 extern bool             OPT__OUTPUT_DUAL_STATUS;
@@ -373,6 +373,14 @@ extern double     Src_Dlep_AuxArray_Flt[SRC_NAUX_DLEP];
 extern int        Src_Dlep_AuxArray_Int[SRC_NAUX_DLEP];
 extern double     Src_EC_AuxArray_Flt[SRC_NAUX_EC];
 extern int        Src_EC_AuxArray_Int[SRC_NAUX_EC];
+#if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+extern double     Src_CRCool_AuxArray_Flt[SRC_NAUX_CR];
+extern int        Src_CRCool_AuxArray_Int[SRC_NAUX_CR];
+#endif
+#ifdef CR_DELAY_INJECTION
+extern double     Src_CRInj_AuxArray_Flt[SRC_NAUX_CR];
+extern int        Src_CRInj_AuxArray_Int[SRC_NAUX_CR];
+#endif
 #endif
 extern double     Src_User_AuxArray_Flt[SRC_NAUX_USER];
 extern int        Src_User_AuxArray_Int[SRC_NAUX_USER];
@@ -443,6 +451,7 @@ extern double CR_DIFF_MIN_B;
 
 #ifdef CR_TWOMOMENT
 extern bool   CR_SOURCE;
+extern double CR_SOURCE_MIN_DENS;
 extern bool   CR_STREAM;
 extern bool   CR_EC_SOURCE;
 extern double CR_VMAX;
@@ -453,6 +462,21 @@ extern double CR_TAU_ASYM_LIM;
 extern double CR_TAUFACT;
 extern bool   CR_VEL_FLX_FLAG;
 extern double CR_CFL;
+#endif
+
+#if ( MODEL == HYDRO )
+extern int    SRC_MU_T_TABLE_SIZE;
+#endif
+
+// CR cooling source term
+#if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+extern double DT__CR_COOLING;
+extern double CR_COULOMB_LOSS;
+extern double CR_HADRONIC_LOSS;
+#endif
+
+#ifdef CR_DELAY_INJECTION
+extern double CR_DELAY_INJECTION_TIME;
 #endif
 
 // 3. CPU (host) arrays for transferring data between CPU and GPU
@@ -538,6 +562,10 @@ extern real        *h_SrcDlepProf_Radius;
 extern double      *h_SrcEC_TEF_lambda;
 extern double      *h_SrcEC_TEF_alpha;
 extern double      *h_SrcEC_TEFc;
+#endif
+
+#if ( MODEL == HYDRO )
+extern real        *h_mu2Temp_Table;
 #endif
 
 

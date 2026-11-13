@@ -11,6 +11,10 @@ void Src_WorkBeforeMajorFunc_Deleptonization( const int lv, const double TimeNew
 void Src_WorkBeforeMajorFunc_ExactCooling( const int lv, const double TimeNew, const double TimeOld, const double dt,
                                            double AuxArray_Flt[], int AuxArray_Int[] );
 #endif
+#if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+void Src_WorkBeforeMajorFunc_CRCooling( const int lv, const double TimeNew, const double TimeOld, const double dt,
+                                        double AuxArray_Flt[], int AuxArray_Int[] );
+#endif
 
 // this function pointer can be set by a test problem initializer for a user-specified source term
 void (*Src_WorkBeforeMajorFunc_User_Ptr)    ( const int lv, const double TimeNew, const double TimeOld, const double dt,
@@ -53,8 +57,14 @@ void Src_WorkBeforeMajorFunc( const int lv, const double TimeNew, const double T
       Src_WorkBeforeMajorFunc_ExactCooling   ( lv, TimeNew, TimeOld, dt,
                                                Src_EC_AuxArray_Flt, Src_EC_AuxArray_Int );
 #  endif
+#  if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+// (3) cosmic ray cooling
+   if ( SrcTerms.CRCooling )
+      Src_WorkBeforeMajorFunc_CRCooling   ( lv, TimeNew, TimeOld, dt,
+                                            Src_CRCool_AuxArray_Flt, Src_CRCool_AuxArray_Int );
+#  endif
 
-// (3) user-specified source term
+// (4) user-specified source term
 // --> users may not define Src_WorkBeforeMajorFunc_User_Ptr
    if ( SrcTerms.User  &&  Src_WorkBeforeMajorFunc_User_Ptr != NULL )
       Src_WorkBeforeMajorFunc_User_Ptr       ( lv, TimeNew, TimeOld, dt,

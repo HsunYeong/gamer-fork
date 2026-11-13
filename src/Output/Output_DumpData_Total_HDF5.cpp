@@ -2220,6 +2220,12 @@ void FillIn_Makefile( Makefile_t &Makefile )
    Makefile.CosmicRay              = 0;
 #  endif // #ifdef COSMIC_RAY .. else ...
 
+#  ifdef CR_TWOMOMENT
+   Makefile.CR_TwoMoment           = 1;
+#  else
+   Makefile.CR_TwoMoment           = 0;
+#  endif
+
    Makefile.EoS                    = EOS;
 
 #  ifdef BAROTROPIC_EOS
@@ -2288,6 +2294,11 @@ void FillIn_Makefile( Makefile_t &Makefile )
 
 #  ifdef FEEDBACK
    Makefile.Feedback               = 1;
+#  ifdef CR_DELAY_INJECTION
+   Makefile.CR_DelayInjection      = 1;
+#  else
+   Makefile.CR_DelayInjection      = 0;
+#  endif
 #  else
    Makefile.Feedback               = 0;
 #  endif
@@ -2894,6 +2905,7 @@ void FillIn_InputPara( InputPara_t &InputPara, const int NFieldStored, char Fiel
    InputPara.MinEint                 = MIN_EINT;
    InputPara.MinTemp                 = MIN_TEMP;
    InputPara.MinEntr                 = MIN_ENTR;
+   InputPara.MaxVel                  = MAX_VEL;
    InputPara.Opt__CheckPresAfterFlu  = OPT__CHECK_PRES_AFTER_FLU,
    InputPara.Opt__LastResortFloor    = OPT__LAST_RESORT_FLOOR;
    InputPara.JeansMinPres            = JEANS_MIN_PRES;
@@ -2937,6 +2949,15 @@ void FillIn_InputPara( InputPara_t &InputPara, const int NFieldStored, char Fiel
 #  ifdef EXACT_COOLING
    InputPara.Src_EC_TEF_N            = SrcTerms.EC_TEF_N;
    InputPara.Src_EC_dtCoef           = SrcTerms.EC_dtCoef;
+#  endif
+#  if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+   InputPara.Src_CRCooling           = SrcTerms.CRCooling;
+   InputPara.Src_CRCool_CoulombLoss  = SrcTerms.CRCool_CoulombLoss;
+   InputPara.Src_CRCool_HadronicLoss = SrcTerms.CRCool_HadronicLoss;
+#  endif
+#  ifdef CR_DELAY_INJECTION
+   InputPara.Src_CRDelayInjection    = SrcTerms.CRDelayInjection;
+   InputPara.Src_CRInj_DelayTime     = SrcTerms.CRInj_DelayTime;
 #  endif
    InputPara.Src_GPU_NPGroup         = SRC_GPU_NPGROUP;
 
@@ -3013,6 +3034,21 @@ void FillIn_InputPara( InputPara_t &InputPara, const int NFieldStored, char Fiel
    InputPara.CR_Diffusion_MinB       = CR_DIFF_MIN_B;
 #  endif
 #  endif // #ifdef COSMIC_RAY
+
+#  ifdef CR_TWOMOMENT
+   InputPara.CR_Source               = CR_SOURCE;
+   InputPara.CR_SourceMinDens        = CR_SOURCE_MIN_DENS;
+   InputPara.CR_Stream               = CR_STREAM;
+   InputPara.CR_EcSource             = CR_EC_SOURCE;
+   InputPara.CR_Vmax                 = CR_VMAX;
+   InputPara.CR_Sigma                = CR_SIGMA;
+   InputPara.CR_SigmaPerp            = CR_SIGMA_PERP;
+   InputPara.CR_MaxOpacity           = CR_MAX_OPACITY;
+   InputPara.CR_TauAsymLim           = CR_TAU_ASYM_LIM;
+   InputPara.CR_Taufact              = CR_TAUFACT;
+   InputPara.CR_Vel_Flx_Flag         = CR_VEL_FLX_FLAG;
+   InputPara.CR_CFL                  = CR_CFL;
+#  endif
 
 // initialization
    InputPara.Opt__Init               = OPT__INIT;
@@ -3332,6 +3368,7 @@ void GetCompound_KeyInfo( hid_t &H5_TypeID )
    H5Tinsert( H5_TypeID, "Magnetohydrodynamics", HOFFSET(KeyInfo_t,Magnetohydrodynamics), H5T_NATIVE_INT          );
    H5Tinsert( H5_TypeID, "SRHydrodynamics",      HOFFSET(KeyInfo_t,SRHydrodynamics     ), H5T_NATIVE_INT          );
    H5Tinsert( H5_TypeID, "CosmicRay",            HOFFSET(KeyInfo_t,CosmicRay           ), H5T_NATIVE_INT          );
+   H5Tinsert( H5_TypeID, "CR_TwoMoment",         HOFFSET(KeyInfo_t,CR_TwoMoment        ), H5T_NATIVE_INT          );
 #  endif
 
    H5Tinsert( H5_TypeID, "Step",                 HOFFSET(KeyInfo_t,Step                ), H5T_NATIVE_LONG         );
@@ -4034,6 +4071,7 @@ void GetCompound_InputPara( hid_t &H5_TypeID, const int NFieldStored )
    H5Tinsert( H5_TypeID, "MinEint",                 HOFFSET(InputPara_t,MinEint                ), H5T_NATIVE_DOUBLE           );
    H5Tinsert( H5_TypeID, "MinTemp",                 HOFFSET(InputPara_t,MinTemp                ), H5T_NATIVE_DOUBLE           );
    H5Tinsert( H5_TypeID, "MinEntr",                 HOFFSET(InputPara_t,MinEntr                ), H5T_NATIVE_DOUBLE           );
+   H5Tinsert( H5_TypeID, "MaxVel",                  HOFFSET(InputPara_t,MaxVel                 ), H5T_NATIVE_DOUBLE           );
    H5Tinsert( H5_TypeID, "Opt__CheckPresAfterFlu",  HOFFSET(InputPara_t,Opt__CheckPresAfterFlu ), H5T_NATIVE_INT              );
    H5Tinsert( H5_TypeID, "Opt__LastResortFloor",    HOFFSET(InputPara_t,Opt__LastResortFloor   ), H5T_NATIVE_INT              );
    H5Tinsert( H5_TypeID, "JeansMinPres",            HOFFSET(InputPara_t,JeansMinPres           ), H5T_NATIVE_INT              );

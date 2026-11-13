@@ -59,6 +59,10 @@ void End_MemFree_Fluid()
 #     endif
    } // for (int t=0; t<2; t++)
 
+#  if ( MODEL == HYDRO )
+   delete [] h_mu2Temp_Table;   h_mu2Temp_Table  = NULL;
+#  endif
+
 #  if ( FLU_SCHEME == MHM  ||  FLU_SCHEME == MHM_RP  ||  FLU_SCHEME == CTU )
    delete [] h_FC_Var;          h_FC_Var         = NULL;
    delete [] h_FC_Flux;         h_FC_Flux        = NULL;
