@@ -59,7 +59,7 @@ For variables with `Default/Min/Max` labeled as `Depend`, click the parameter na
 
 | Name                                                                                                 |         Default |             Min |             Max | Short description |
 | :---                                                                                                 |            :--- |            :--- |            :--- | :--- |
-| [DT__CR_DIFFUSION](%5BRuntime-Parameters%5D-Timestep#DT__CR_DIFFUSION)                               |          Depend |          Depend |          Depend | dt criterion: cosmic-ray diffusion CFL factor [0.3] ##CR_DIFFUSION only## |
+| [DT__CR_DIFFUSION](%5BRuntime-Parameters%5D-Timestep#DT__CR_DIFFUSION)                               |          3.0e-1 |             0.0 |            None | dt criterion: cosmic-ray diffusion CFL factor [0.3] ##CR_DIFFUSION only## |
 | [DT__FLUID](%5BRuntime-Parameters%5D-Timestep#DT__FLUID)                                             |            -1.0 |            None |            None | dt criterion: fluid solver CFL factor (<0=auto) [-1.0] |
 | [DT__FLUID_INIT](%5BRuntime-Parameters%5D-Timestep#DT__FLUID_INIT)                                   |            -1.0 |            None |            None | dt criterion: DT__FLUID at the first step (<0=auto) [-1.0] |
 | [DT__GRACKLE_COOLING](%5BRuntime-Parameters%5D-Timestep#DT__GRACKLE_COOLING)                         |            -1.0 |            None |            None | dt criterion: factor for Grackle cooling time (<0=off) [-1.0] ##SUPPORT_GRACKLE only## |
