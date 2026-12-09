@@ -357,7 +357,7 @@ int        Src_Dlep_AuxArray_Int[SRC_NAUX_DLEP];
 double     Src_EC_AuxArray_Flt[SRC_NAUX_EC];
 int        Src_EC_AuxArray_Int[SRC_NAUX_EC];
 #endif
-#if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+#ifdef CR_COOLING
 double     Src_CRCool_AuxArray_Flt[SRC_NAUX_CR];
 int        Src_CRCool_AuxArray_Int[SRC_NAUX_CR];
 #endif
@@ -438,15 +438,15 @@ bool   CR_VEL_FLX_FLAG;
 double CR_CFL;
 #endif
 
-#if ( MODEL == HYDRO )
-int    SRC_MU_T_TABLE_SIZE;
-#endif
-
 // CR cooling source term
-#if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+#ifdef CR_COOLING
 double DT__CR_COOLING;
 double SRC_CR_COULOMB_LOSS;
 double SRC_CR_HADRONIC_LOSS;
+int    SRC_CR_MMW_TABLE_SIZE_MU;
+int    SRC_CR_MMW_TABLE_SIZE_NH;
+int    SRC_CR_MMW_TABLE_SIZE_Z;
+int    SRC_CR_MMW_TABLE_SIZE_TEMP;
 #endif
 
 #ifdef CR_DELAY_INJECTION
@@ -550,8 +550,11 @@ double  *h_SrcEC_TEF_lambda                                          = NULL;
 double  *h_SrcEC_TEF_alpha                                           = NULL;
 double  *h_SrcEC_TEFc                                                = NULL;
 #endif
-#if ( MODEL == HYDRO )
-real    *h_mu2Temp_Table                                             = NULL;
+#ifdef CR_COOLING
+real    *h_MMW_Table_mu                                              = NULL;
+real    *h_MMW_Table_nH                                              = NULL;
+real    *h_MMW_Table_z                                               = NULL;
+real    *h_MMW_Table_Temp                                            = NULL;
 #endif
 
 // 4. GPU (device) global memory arrays
@@ -647,8 +650,11 @@ double  *d_SrcEC_TEF_lambda                                          = NULL;
 double  *d_SrcEC_TEF_alpha                                           = NULL;
 double  *d_SrcEC_TEFc                                                = NULL;
 #endif
-#if ( MODEL == HYDRO )
-real    *d_mu2Temp_Table                                             = NULL;
+#ifdef CR_COOLING
+real    *d_MMW_Table_mu                                              = NULL;
+real    *d_MMW_Table_nH                                              = NULL;
+real    *d_MMW_Table_z                                               = NULL;
+real    *d_MMW_Table_Temp                                            = NULL;
 #endif
 
 #endif // #ifdef GPU

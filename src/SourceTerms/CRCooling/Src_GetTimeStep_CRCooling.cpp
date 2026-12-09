@@ -1,6 +1,6 @@
 #include "GAMER.h"
 
-#if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+#ifdef CR_COOLING
 
 static real GetMinCoolingTime( const int lv );
 

@@ -133,8 +133,8 @@ void Init_Load_Parameter()
 #  ifdef CR_DIFFUSION
    ReadPara->Add( "DT__CR_DIFFUSION",           &DT__CR_DIFFUSION,                3.0e-1,          0.0,           NoMax_double   );
 #  endif
-#  if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
-   ReadPara->Add( "DT__CR_DIFFUSION",           &DT__CR_COOLING,                  1.0e-1,          0.0,           NoMax_double   );
+#  ifdef CR_COOLING
+   ReadPara->Add( "DT__CR_COOLING",             &DT__CR_COOLING,                  1.0e-1,          0.0,           NoMax_double   );
 #  endif
 #  ifdef SUPPORT_GRACKLE
    ReadPara->Add( "DT__GRACKLE_COOLING",        &DT__GRACKLE_COOLING,            -1.0,             NoMin_double,  NoMax_double   );
@@ -253,13 +253,14 @@ void Init_Load_Parameter()
    ReadPara->Add( "SRC_EC_TEF_N",               &SrcTerms.EC_TEF_N,               1501,            1,             NoMax_int      );
    ReadPara->Add( "SRC_EC_DTCOEF",              &SrcTerms.EC_dtCoef,             -1.0,             NoMin_double,  NoMax_double   );
 #  endif
-#  if ( MODEL == HYDRO )
-   ReadPara->Add( "SRC_MU_T_TABLE_SIZE",        &SRC_MU_T_TABLE_SIZE,             1000,            1,             NoMax_int      );
-#  endif
-#  if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+#  ifdef CR_COOLING
    ReadPara->Add( "SRC_CR_COOLING",             &SrcTerms.CRCooling,              false,           Useless_bool,  Useless_bool   );
    ReadPara->Add( "SRC_CR_COULOMB_LOSS",        &SrcTerms.CRCool_CoulombLoss,     1.65e-16,        Eps_double,    NoMax_double   );
    ReadPara->Add( "SRC_CR_HADRONIC_LOSS",       &SrcTerms.CRCool_HadronicLoss,    5.86e-16,        Eps_double,    NoMax_double   );
+   ReadPara->Add( "SRC_CR_MMW_TABLE_SIZE_MU",   &SRC_CR_MMW_TABLE_SIZE_MU,        1000,            1,             NoMax_int      );
+   ReadPara->Add( "SRC_CR_MMW_TABLE_SIZE_NH",   &SRC_CR_MMW_TABLE_SIZE_NH,        1000,            1,             NoMax_int      );
+   ReadPara->Add( "SRC_CR_MMW_TABLE_SIZE_Z",    &SRC_CR_MMW_TABLE_SIZE_Z,         1000,            1,             NoMax_int      );
+   ReadPara->Add( "SRC_CR_MMW_TABLE_SIZE_TEMP", &SRC_CR_MMW_TABLE_SIZE_TEMP,      1000,            1,             NoMax_int      );
 #  endif
 #  ifdef CR_DELAY_INJECTION
    ReadPara->Add( "SRC_CR_DELAY_INJECTION",     &SrcTerms.CRDelayInjection,       false,           Useless_bool,  Useless_bool   );

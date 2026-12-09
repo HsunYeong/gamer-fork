@@ -464,15 +464,15 @@ extern bool   CR_VEL_FLX_FLAG;
 extern double CR_CFL;
 #endif
 
-#if ( MODEL == HYDRO )
-extern int    SRC_MU_T_TABLE_SIZE;
-#endif
-
 // CR cooling source term
-#if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+#ifdef CR_COOLING
 extern double DT__CR_COOLING;
-extern double CR_COULOMB_LOSS;
-extern double CR_HADRONIC_LOSS;
+extern double SRC_CR_COULOMB_LOSS;
+extern double SRC_CR_HADRONIC_LOSS;
+extern int    SRC_CR_MMW_TABLE_SIZE_MU;
+extern int    SRC_CR_MMW_TABLE_SIZE_NH;
+extern int    SRC_CR_MMW_TABLE_SIZE_Z;
+extern int    SRC_CR_MMW_TABLE_SIZE_TEMP;
 #endif
 
 #ifdef CR_DELAY_INJECTION

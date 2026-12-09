@@ -9,7 +9,7 @@ void Src_End_Deleptonization();
 #ifdef EXACT_COOLING
 void Src_End_ExactCooling();
 #endif
-#if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+#ifdef CR_COOLING
 void Src_End_CRCooling();
 #endif
 #ifdef CR_DELAY_INJECTION
@@ -49,7 +49,7 @@ void Src_End()
       Src_End_ExactCooling();
 #  endif
 
-#  if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+#  ifdef CR_COOLING
    if ( SrcTerms.CRCooling )
       Src_End_CRCooling();
 #  endif

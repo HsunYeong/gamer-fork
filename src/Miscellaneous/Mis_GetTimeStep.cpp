@@ -263,7 +263,7 @@ double Mis_GetTimeStep( const int lv, const double dTime_SyncFaLv, const double 
 
 // 1.12 CRITERION ELEVEN : cosmic ray cooling/heating source term
 // =============================================================================================================
-#if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+#ifdef CR_COOLING
    if ( SrcTerms.CRCooling  &&  DT__CR_COOLING >= 0.0 )
    {
       dTime[NdTime] = dTime_dt * Src_GetTimeStep_CRCooling( lv );

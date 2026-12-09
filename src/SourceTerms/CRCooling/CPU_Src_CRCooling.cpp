@@ -1,6 +1,6 @@
 #include "CUFLU.h"
 
-#if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+#ifdef CR_COOLING
 
 #define HYDROGEN_MASSFRAC 0.716
 #define NCOOLTAB          2000
@@ -286,6 +286,8 @@ void Src_SetConstMemory_CRCooling( const double AuxArray_Flt[], const int AuxArr
 //-----------------------------------------------------------------------------------------
 void Src_Init_CRCooling()
 {
+// initialize MMW table
+   CR_Cooling_Init_MMW_Table();
 
 // set the auxiliary arrays
    Src_SetAuxArray_CRCooling( Src_CRCool_AuxArray_Flt, Src_CRCool_AuxArray_Int );

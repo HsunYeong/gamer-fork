@@ -86,10 +86,18 @@ void Init_MemAllocate_Fluid( const int Flu_NPatchGroup, const int Pot_NPatchGrou
 #     endif
    } // for (int t=0; t<2; t++)
 
-#  if ( MODEL == HYDRO )
-   h_mu2Temp_Table = new real [SRC_MU_T_TABLE_SIZE];
-   if ( SrcTerms.CRCooling )
-   SrcTerms.CRCool_mu2Temp_Table_DevPtr = h_mu2Temp_Table;
+#  ifdef CR_COOLING
+   if ( SrcTerms.CRCooling ) {
+   h_MMW_Table_mu   = new real [SRC_CR_MMW_TABLE_SIZE_MU  ];
+   h_MMW_Table_nH   = new real [SRC_CR_MMW_TABLE_SIZE_NH  ];
+   h_MMW_Table_z    = new real [SRC_CR_MMW_TABLE_SIZE_Z   ];
+   h_MMW_Table_Temp = new real [SRC_CR_MMW_TABLE_SIZE_TEMP];
+
+   SrcTerms.CRCool_mu2Temp_Table_DevPtr[0] = h_MMW_Table_mu;
+   SrcTerms.CRCool_mu2Temp_Table_DevPtr[1] = h_MMW_Table_nH;
+   SrcTerms.CRCool_mu2Temp_Table_DevPtr[2] = h_MMW_Table_z;
+   SrcTerms.CRCool_mu2Temp_Table_DevPtr[3] = h_MMW_Table_Temp;
+   }
 #  endif
 
 #  if ( FLU_SCHEME == MHM  ||  FLU_SCHEME == MHM_RP  ||  FLU_SCHEME == CTU )

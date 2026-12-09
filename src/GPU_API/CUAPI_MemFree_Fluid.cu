@@ -37,8 +37,11 @@ extern real (*d_FC_Mag_Half)[NCOMP_MAG][ FLU_NXT_P1*SQR(FLU_NXT) ];
 extern real (*d_EC_Ele     )[NCOMP_MAG][ CUBE(N_EC_ELE)          ];
 #endif
 #endif // FLU_SCHEME
-#if ( MODEL == HYDRO )
-extern real *d_mu2Temp_Table;
+#ifdef CR_COOLING
+extern real *d_MMW_Table_mu;
+extern real *d_MMW_Table_nH;
+extern real *d_MMW_Table_z;
+extern real *d_MMW_Table_Temp;
 #endif
 
 #if ( MODEL == ELBDM )
@@ -105,8 +108,11 @@ void CUAPI_MemFree_Fluid( const int GPU_NStream )
 #  endif
 #  endif // FLU_SCHEME
 
-#  if ( MODEL == HYDRO )
-   if ( d_mu2Temp_Table       != NULL ) {  CUDA_CHECK_ERROR(  cudaFree( d_mu2Temp_Table       )  );  d_mu2Temp_Table       = NULL; }
+#  ifdef CR_COOLING
+   if ( d_MMW_Table_mu        != NULL ) {  CUDA_CHECK_ERROR(  cudaFree( d_MMW_Table_mu        )  );  d_MMW_Table_mu        = NULL; }
+   if ( d_MMW_Table_nH        != NULL ) {  CUDA_CHECK_ERROR(  cudaFree( d_MMW_Table_nH        )  );  d_MMW_Table_nH        = NULL; }
+   if ( d_MMW_Table_z         != NULL ) {  CUDA_CHECK_ERROR(  cudaFree( d_MMW_Table_z         )  );  d_MMW_Table_z         = NULL; }
+   if ( d_MMW_Table_Temp      != NULL ) {  CUDA_CHECK_ERROR(  cudaFree( d_MMW_Table_Temp      )  );  d_MMW_Table_Temp      = NULL; }
 #  endif
 
 #  if ( MODEL == ELBDM )
@@ -161,8 +167,11 @@ void CUAPI_MemFree_Fluid( const int GPU_NStream )
 #     endif
    } // for (int t=0; t<2; t++)
 
-#  if ( MODEL == HYDRO )
-   if ( h_mu2Temp_Table  != NULL ) {  CUDA_CHECK_ERROR(  cudaFreeHost ( h_mu2Temp_Table  )  );  h_mu2Temp_Table  = NULL; }
+#  ifdef CR_COOLING
+   if ( h_MMW_Table_mu   != NULL ) {  CUDA_CHECK_ERROR(  cudaFreeHost ( h_MMW_Table_mu   )  );  h_MMW_Table_mu   = NULL; }
+   if ( h_MMW_Table_nH   != NULL ) {  CUDA_CHECK_ERROR(  cudaFreeHost ( h_MMW_Table_nH   )  );  h_MMW_Table_nH   = NULL; }
+   if ( h_MMW_Table_z    != NULL ) {  CUDA_CHECK_ERROR(  cudaFreeHost ( h_MMW_Table_z    )  );  h_MMW_Table_z    = NULL; }
+   if ( h_MMW_Table_Temp != NULL ) {  CUDA_CHECK_ERROR(  cudaFreeHost ( h_MMW_Table_Temp )  );  h_MMW_Table_Temp = NULL; }
 #  endif
 
 #  if ( GRAMFE_SCHEME == GRAMFE_MATMUL )

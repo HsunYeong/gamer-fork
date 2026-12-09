@@ -2085,12 +2085,12 @@ void Aux_Check_Parameter()
 
 // cosmic-ray cooling
 // =======================================================================================
-#if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+#ifdef CR_COOLING
 
 // errors
 // ------------------------------
 #  if ( !defined COSMIC_RAY  &&  !defined CR_TWOMOMENT )
-#     error : ERROR : must enable COSMIC_RAY for CR_TWOMOMENT !!
+#     error : ERROR : must enable COSMIC_RAY or CR_TWOMOMENT !!
 #  endif
 
 // warning
@@ -2100,7 +2100,7 @@ void Aux_Check_Parameter()
          Aux_Message( stderr, "WARNING : DT__CR_COOLING (%14.7e) is not within the normal range [0...1] !!\n", DT__CR_COOLING );
    } // if ( MPI_Rank == 0 )
 
-#endif // if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+#endif // ifdef CR_COOLING
 
 
    if ( MPI_Rank == 0 )    Aux_Message( stdout, "Aux_Check_Parameter ... done\n" );

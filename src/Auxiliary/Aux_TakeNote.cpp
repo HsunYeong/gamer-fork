@@ -1178,14 +1178,14 @@ void Aux_TakeNote()
 #     if ( MODEL == HYDRO )
       fprintf( Note, "SRC_MU_T_TABLE_SIZE            % d\n",      SRC_MU_T_TABLE_SIZE       );
 #     endif
-#     if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+#     ifdef CR_COOLING
       fprintf( Note, "SRC_CR_COOLING                 % d\n",      SrcTerms.CRCooling           );
       fprintf( Note, "SRC_CR_COULOMB_LOSS            % 14.7e\n",  SrcTerms.CRCool_CoulombLoss  );
       fprintf( Note, "SRC_CR_HADRONIC_LOSS           % 14.7e\n",  SrcTerms.CRCool_HadronicLoss );
 #     endif
 #     ifdef CR_DELAY_INJECTION
       fprintf( Note, "SRC_CR_DELAY_INJECTION         % d\n",      SrcTerms.CRDelayInjection );
-      fprintf( Note, "SRC_CR_DELAY__TIME             % 14.7e\n",  SrcTerms.CRInj_DelayTime  );
+      fprintf( Note, "SRC_CR_DELAY_TIME              % 14.7e\n",  SrcTerms.CRInj_DelayTime  );
 #     endif
       fprintf( Note, "SRC_USER                       % d\n",      SrcTerms.User             );
       fprintf( Note, "SRC_GPU_NPGROUP                % d\n",      SRC_GPU_NPGROUP           );
