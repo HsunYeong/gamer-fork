@@ -100,7 +100,7 @@ struct SrcTerms_t
 #  endif
 
 // cosmic ray cooling
-#  if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+#  ifdef CR_COOLING
    SrcFunc_t CRCool_FuncPtr;
    SrcFunc_t CRCool_CPUPtr;
 #  ifdef GPU
@@ -110,7 +110,9 @@ struct SrcTerms_t
    int      *CRCool_AuxArrayDevPtr_Int;
    double    CRCool_CoulombLoss;
    double    CRCool_HadronicLoss;
-   real     *CRCool_mu2Temp_Table_DevPtr;
+   int       CRCool_MMW_Table_Rank;
+   int       CRCool_MMW_Table_Dim[3];
+   real     *CRCool_MMW_Table_DevPtr[4];  // [mu, nH, z, Temp]
 #  endif
 
 // cosmic ray delay injection

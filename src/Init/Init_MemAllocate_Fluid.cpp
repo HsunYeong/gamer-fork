@@ -88,15 +88,17 @@ void Init_MemAllocate_Fluid( const int Flu_NPatchGroup, const int Pot_NPatchGrou
 
 #  ifdef CR_COOLING
    if ( SrcTerms.CRCooling ) {
-   h_MMW_Table_mu   = new real [SRC_CR_MMW_TABLE_SIZE_MU  ];
-   h_MMW_Table_nH   = new real [SRC_CR_MMW_TABLE_SIZE_NH  ];
-   h_MMW_Table_z    = new real [SRC_CR_MMW_TABLE_SIZE_Z   ];
-   h_MMW_Table_Temp = new real [SRC_CR_MMW_TABLE_SIZE_TEMP];
+   const int *MMW_Dim = SrcTerms.CRCool_MMW_Table_Dim;
+   const long MMW_Size = (long)MMW_Dim[0] * MMW_Dim[1] * MMW_Dim[2];
+   h_MMW_Table_mu   = new real [MMW_Size];
+   h_MMW_Table_nH   = new real [MMW_Dim[0]];
+   h_MMW_Table_z    = new real [MMW_Dim[1]];
+   h_MMW_Table_Temp = new real [MMW_Dim[2]];
 
-   SrcTerms.CRCool_mu2Temp_Table_DevPtr[0] = h_MMW_Table_mu;
-   SrcTerms.CRCool_mu2Temp_Table_DevPtr[1] = h_MMW_Table_nH;
-   SrcTerms.CRCool_mu2Temp_Table_DevPtr[2] = h_MMW_Table_z;
-   SrcTerms.CRCool_mu2Temp_Table_DevPtr[3] = h_MMW_Table_Temp;
+   SrcTerms.CRCool_MMW_Table_DevPtr[0] = h_MMW_Table_mu;
+   SrcTerms.CRCool_MMW_Table_DevPtr[1] = h_MMW_Table_nH;
+   SrcTerms.CRCool_MMW_Table_DevPtr[2] = h_MMW_Table_z;
+   SrcTerms.CRCool_MMW_Table_DevPtr[3] = h_MMW_Table_Temp;
    }
 #  endif
 

@@ -257,10 +257,6 @@ void Init_Load_Parameter()
    ReadPara->Add( "SRC_CR_COOLING",             &SrcTerms.CRCooling,              false,           Useless_bool,  Useless_bool   );
    ReadPara->Add( "SRC_CR_COULOMB_LOSS",        &SrcTerms.CRCool_CoulombLoss,     1.65e-16,        Eps_double,    NoMax_double   );
    ReadPara->Add( "SRC_CR_HADRONIC_LOSS",       &SrcTerms.CRCool_HadronicLoss,    5.86e-16,        Eps_double,    NoMax_double   );
-   ReadPara->Add( "SRC_CR_MMW_TABLE_SIZE_MU",   &SRC_CR_MMW_TABLE_SIZE_MU,        1000,            1,             NoMax_int      );
-   ReadPara->Add( "SRC_CR_MMW_TABLE_SIZE_NH",   &SRC_CR_MMW_TABLE_SIZE_NH,        1000,            1,             NoMax_int      );
-   ReadPara->Add( "SRC_CR_MMW_TABLE_SIZE_Z",    &SRC_CR_MMW_TABLE_SIZE_Z,         1000,            1,             NoMax_int      );
-   ReadPara->Add( "SRC_CR_MMW_TABLE_SIZE_TEMP", &SRC_CR_MMW_TABLE_SIZE_TEMP,      1000,            1,             NoMax_int      );
 #  endif
 #  ifdef CR_DELAY_INJECTION
    ReadPara->Add( "SRC_CR_DELAY_INJECTION",     &SrcTerms.CRDelayInjection,       false,           Useless_bool,  Useless_bool   );

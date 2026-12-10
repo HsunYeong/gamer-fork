@@ -1175,9 +1175,6 @@ void Aux_TakeNote()
       fprintf( Note, "SRC_EC_TEF_N                   % d\n",      SrcTerms.EC_TEF_N         );
       fprintf( Note, "SRC_EC_DTCOEF                  % 14.7e\n",  SrcTerms.EC_dtCoef        ); }
 #     endif
-#     if ( MODEL == HYDRO )
-      fprintf( Note, "SRC_MU_T_TABLE_SIZE            % d\n",      SRC_MU_T_TABLE_SIZE       );
-#     endif
 #     ifdef CR_COOLING
       fprintf( Note, "SRC_CR_COOLING                 % d\n",      SrcTerms.CRCooling           );
       fprintf( Note, "SRC_CR_COULOMB_LOSS            % 14.7e\n",  SrcTerms.CRCool_CoulombLoss  );

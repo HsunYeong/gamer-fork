@@ -3,7 +3,18 @@
 #ifdef CR_COOLING
 
 #define HYDROGEN_MASSFRAC 0.716
-#define NCOOLTAB          2000
+
+
+extern real *h_MMW_Table_mu;
+extern real *h_MMW_Table_nH;
+extern real *h_MMW_Table_z;
+extern real *h_MMW_Table_Temp;
+#ifdef GPU
+extern real *d_MMW_Table_mu;
+extern real *d_MMW_Table_nH;
+extern real *d_MMW_Table_z;
+extern real *d_MMW_Table_Temp;
+#endif
 
 // external functions and GPU-related set-up
 #ifdef __CUDACC__
@@ -26,6 +37,7 @@ void Src_SetConstMemory_CRCooling( const double AuxArray_Flt[], const int AuxArr
 void Src_SetCPUFunc_CRCooling( SrcFunc_t & );
 #ifdef GPU
 void Src_SetGPUFunc_CRCooling( SrcFunc_t & );
+void Src_PassData2GPU_CRCooling( const SrcTerms_t *SrcTerms );
 #endif
 void Src_WorkBeforeMajorFunc_CRCooling( const int lv, const double TimeNew, const double TimeOld, const double dt,
                                         double AuxArray_Flt[], int AuxArray_Int[] );
@@ -191,6 +203,37 @@ void Src_WorkBeforeMajorFunc_CRCooling( const int lv, const double TimeNew, cons
 
 } // FUNCTION : Src_WorkBeforeMajorFunc_CRCooling
 #endif
+
+
+
+#ifdef __CUDACC__
+//-------------------------------------------------------------------------------------------------------
+// Function    :  Src_PassData2GPU_CRCooling
+// Description :  Transfer data to GPU
+//
+// Note        :  1. Invoked by CR_Cooling_Load_MMW_Table()
+//                2. Use synchronous transfer
+//
+// Parameter   :  None
+//
+// Return      :  None
+//-------------------------------------------------------------------------------------------------------
+void Src_PassData2GPU_CRCooling( const SrcTerms_t *SrcTerms )
+{
+   const int *MMW_Dim = SrcTerms->CRCool_MMW_Table_Dim;
+   const long MMW_MemSize_mu   = sizeof(real)*(long)MMW_Dim[0]*MMW_Dim[1]*MMW_Dim[2];
+   const long MMW_MemSize_nH   = sizeof(real)*MMW_Dim[0];
+   const long MMW_MemSize_z    = sizeof(real)*MMW_Dim[1];
+   const long MMW_MemSize_Temp = sizeof(real)*MMW_Dim[2];
+
+// Copy the initialized host-side Grackle MMW table to its GPU buffers.
+   CUDA_CHECK_ERROR( cudaMemcpy( d_MMW_Table_mu,   h_MMW_Table_mu,   MMW_MemSize_mu,   cudaMemcpyHostToDevice ) );
+   CUDA_CHECK_ERROR( cudaMemcpy( d_MMW_Table_nH,   h_MMW_Table_nH,   MMW_MemSize_nH,   cudaMemcpyHostToDevice ) );
+   CUDA_CHECK_ERROR( cudaMemcpy( d_MMW_Table_z,    h_MMW_Table_z,    MMW_MemSize_z,    cudaMemcpyHostToDevice ) );
+   CUDA_CHECK_ERROR( cudaMemcpy( d_MMW_Table_Temp, h_MMW_Table_Temp, MMW_MemSize_Temp, cudaMemcpyHostToDevice ) );
+
+} // FUNCTION : Src_PassData2GPU_CRCooling
+#endif // #ifdef __CUDACC__
 
 
 

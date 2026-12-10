@@ -311,7 +311,8 @@ GPU_FILE    += CUAPI_Asyn_SrcSolver.cu  CUSRC_SrcSolver_IterateAllCells.cu  CUSR
 
 CPU_FILE    += CPU_SrcSolver.cpp  CPU_SrcSolver_IterateAllCells.cpp  CPU_Src_Deleptonization.cpp \
                CPU_Src_User_Template.cpp  CPU_Src_ExactCooling.cpp  dtSolver_ExactCooling.cpp \
-               CPU_Src_CRCooling.cpp  Src_GetTimeStep_CRCooling.cpp  CPU_Src_CRDelayInjection.cpp
+               CPU_Src_CRCooling.cpp  Src_GetTimeStep_CRCooling.cpp  CR_Cooling_Init_MMW_Table.cpp \
+               CPU_Src_CRDelayInjection.cpp
 
 CPU_FILE    += Src_AdvanceDt.cpp  Src_Prepare.cpp  Src_Close.cpp  Src_Init.cpp  Src_End.cpp \
                Src_WorkBeforeMajorFunc.cpp

@@ -881,6 +881,12 @@ int FB_Aux_PatchLocalID( const int ijk[] );
 #endif
 
 
+#ifdef CR_COOLING
+void CR_Cooling_Init_MMW_Table();
+void CR_Cooling_Load_MMW_Table();
+#endif
+
+
 // EoS in hydrodynamics
 #if ( MODEL == HYDRO )
 void EoS_Init();

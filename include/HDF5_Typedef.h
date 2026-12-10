@@ -725,10 +725,6 @@ struct InputPara_t
    int    Src_CRCooling;
    double Src_CRCool_CoulombLoss;
    double Src_CRCool_HadronicLoss;
-   int    Src_CR_MMW_TableSize_mu;
-   int    Src_CR_MMW_TableSize_nH;
-   int    Src_CR_MMW_TableSize_z;
-   int    Src_CR_MMW_TableSize_Temp;
 #  endif
 #  ifdef CR_DELAY_INJECTION
    int    Src_CRDelayInjection;

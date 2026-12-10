@@ -122,10 +122,11 @@ int CUAPI_MemAllocate_Fluid( const int Flu_NPG, const int Pot_NPG, const int Src
    const long EC_TEFc_MemSize       = sizeof(double)*SrcTerms.EC_TEF_N;
 #  endif
 #  ifdef CR_COOLING
-   const long MMW_MemSize_mu        = sizeof(real  )*SRC_CR_MMW_TABLE_SIZE_MU;
-   const long MMW_MemSize_nH        = sizeof(real  )*SRC_CR_MMW_TABLE_SIZE_NH;
-   const long MMW_MemSize_z         = sizeof(real  )*SRC_CR_MMW_TABLE_SIZE_Z;
-   const long MMW_MemSize_Temp      = sizeof(real  )*SRC_CR_MMW_TABLE_SIZE_TEMP;
+   const int *MMW_Dim = SrcTerms.CRCool_MMW_Table_Dim;
+   const long MMW_MemSize_mu        = sizeof(real  )*(long)MMW_Dim[0]*MMW_Dim[1]*MMW_Dim[2];
+   const long MMW_MemSize_nH        = sizeof(real  )*MMW_Dim[0];
+   const long MMW_MemSize_z         = sizeof(real  )*MMW_Dim[1];
+   const long MMW_MemSize_Temp      = sizeof(real  )*MMW_Dim[2];
 #  endif
 
 // the size of the global memory arrays in different models

@@ -469,10 +469,10 @@ extern double CR_CFL;
 extern double DT__CR_COOLING;
 extern double SRC_CR_COULOMB_LOSS;
 extern double SRC_CR_HADRONIC_LOSS;
-extern int    SRC_CR_MMW_TABLE_SIZE_MU;
-extern int    SRC_CR_MMW_TABLE_SIZE_NH;
-extern int    SRC_CR_MMW_TABLE_SIZE_Z;
-extern int    SRC_CR_MMW_TABLE_SIZE_TEMP;
+extern real  *h_MMW_Table_mu;
+extern real  *h_MMW_Table_nH;
+extern real  *h_MMW_Table_z;
+extern real  *h_MMW_Table_Temp;
 #endif
 
 #ifdef CR_DELAY_INJECTION
