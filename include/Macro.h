@@ -1058,7 +1058,7 @@
 #  define SRC_NAUX_EC            0
 #endif
 #if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
-#  define SRC_NAUX_CR            4     // SrcTerms.User_AuxArray_Flt/Int[]
+#  define SRC_NAUX_CR            9     // SrcTerms.User_AuxArray_Flt/Int[]
 #endif
 #  define SRC_NAUX_USER          10    // SrcTerms.User_AuxArray_Flt/Int[]
 

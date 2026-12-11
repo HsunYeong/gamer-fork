@@ -2,7 +2,6 @@
 
 #ifdef CR_COOLING
 
-#define HYDROGEN_MASSFRAC 0.716
 
 
 extern real *h_MMW_Table_mu;
@@ -89,10 +88,24 @@ void Src_End_CRCooling();
 void Src_SetAuxArray_CRCooling( double AuxArray_Flt[], int AuxArray_Int[] )
 {
 
-   AuxArray_Flt[0] = UNIT_D / ( MOLECULAR_WEIGHT * MU_NORM );
-   AuxArray_Flt[1] = SrcTerms.CRCool_CoulombLoss  * UNIT_T;
-   AuxArray_Flt[2] = SrcTerms.CRCool_HadronicLoss * UNIT_T;
-   AuxArray_Flt[3] = 1.0/6.0;
+   AuxArray_Flt[0] = SrcTerms.CRCool_CoulombLoss  * UNIT_T;
+   AuxArray_Flt[1] = SrcTerms.CRCool_HadronicLoss * UNIT_T;
+   AuxArray_Flt[2] = 1.0/6.0;
+   AuxArray_Flt[3] = Const_mH / Const_kB * (UNIT_E/UNIT_M);
+   AuxArray_Flt[4] = 1.0 / Const_mp;
+   AuxArray_Flt[5] = 1.0 / Const_mH;
+# if defined(SUPPORT_GRACKLE) && !defined(COMOVING)
+   AuxArray_Flt[6] = GRACKLE_REDSHIFT;
+# else
+   AuxArray_Flt[6] = 0.0;
+#  endif
+#  ifdef SUPPORT_GRACKLE
+   AuxArray_Flt[7] = grackle_data->HydrogenFractionByMass;
+#  else
+   AuxArray_Flt[7] = 0.76;
+#  endif
+   AuxArray_Flt[8] = 1.0 - AuxArray_Flt[7];
+   AuxArray_Int[0] = Idx_Metal;
 
 } // FUNCTION : Src_SetAuxArray_CRCooling
 #endif // #ifndef __CUDACC__
@@ -102,6 +115,153 @@ void Src_SetAuxArray_CRCooling( double AuxArray_Flt[], int AuxArray_Int[] )
 // ======================================
 // II. Implement the source-term function
 // ======================================
+
+//-------------------------------------------------------------------------------------------------------
+// Function    :  Src_CRCooling_SearchIndexUniform
+// Description :  Find index of the target value in an uniformly spaced array.
+//
+// Note        :  1. Invoked by Src_CRCooling_InterpolateMMW()
+//
+// Parameter   :  Value     : Target value
+//                Arr       : Target array
+//                N         : Array size
+//                Index     : Left index in array
+//                Weight    : Weight to the left index
+//
+// Return      :  Index, Weight
+//-----------------------------------------------------------------------------------------
+GPU_DEVICE
+static void Src_CRCooling_SearchIndexUniform( const real Value, const real *Arr, const int N, int &Index, real &Weight )
+{
+   const real Step = (Arr[N-1] - Arr[0]) / (real)(N-1);
+
+   if ( Value <= Arr[0] )
+   {
+      Index  = 0;
+      Weight = (real)0.0;
+   }
+   else if ( Value >= Arr[N-1] )
+   {
+      Index  = N-2;
+      Weight = (real)1.0;
+   }
+   else
+   {
+      Index  = (int)((Value-Arr[0]) / Step);
+      Weight = (Value - Arr[Index]) / Step;
+   }
+} // FUNCTION : Src_CRCooling_SearchIndexUniform
+
+
+
+//-------------------------------------------------------------------------------------------------------
+// Function    :  Src_CRCooling_SearchIndexBinary
+// Description :  Find index of the target value in an array using binary search.
+//
+// Note        :  1. Invoked by Src_CRCooling_InterpolateMMW()
+//
+// Parameter   :  Value     : Target value
+//                Arr       : Target array
+//                N         : Array size
+//                Index     : Left index in array
+//                Weight    : Weight to the left index
+//
+// Return      :  Index, Weight
+//-----------------------------------------------------------------------------------------
+GPU_DEVICE
+static void Src_CRCooling_SearchIndexBinary( const real Value, const real *Arr, const int N, int &Index, real &Weight )
+{
+   if ( Value <= Arr[0] )
+   {
+      Index  = 0;
+      Weight = (real)0.0;
+   }
+   else if ( Value >= Arr[N-1] )
+   {
+      Index  = N-2;
+      Weight = (real)1.0;
+   }
+   else
+   {
+      int Lower = 0;
+      int Upper = N-1;
+      while ( Upper-Lower > 1 )
+      {
+         const int Mid = (Lower+Upper)/2;
+         if ( Value >= Arr[Mid] )   Lower = Mid;
+         else                       Upper = Mid;
+      }
+
+      Index  = Lower;
+      Weight = (Value-Arr[Lower]) / (Arr[Upper]-Arr[Lower]);
+   }
+} // FUNCTION : Src_CRCooling_SearchIndexBinary
+
+
+
+//-------------------------------------------------------------------------------------------------------
+// Function    :  Src_CRCooling_InterpolateMMW
+// Description :  Get the MMW value from interpolation
+//
+// Note        :  1. Invoked by Src_CRCooling()
+//
+// Parameter   :  SrcTerms          : Structure storing all source-term variables
+//                LogNH             : log10( nHcgs )
+//                Resdshift         : Redshift
+//                LogTemp           : log10( Temp/K )
+//
+// Return      :  MMW
+//-----------------------------------------------------------------------------------------
+GPU_DEVICE
+static real Src_CRCooling_InterpolateMMW( const SrcTerms_t *SrcTerms,
+                                          const real LogNH, const real Redshift,
+                                          const real LogTemp )
+{
+   const int  *Dim  = SrcTerms->CRCool_MMW_Table_Dim;
+   const real *Mu   = SrcTerms->CRCool_MMW_Table_DevPtr[0];
+   const real *NH   = SrcTerms->CRCool_MMW_Table_DevPtr[1];
+   const real *Z    = SrcTerms->CRCool_MMW_Table_DevPtr[2];
+   const real *Temp = SrcTerms->CRCool_MMW_Table_DevPtr[3];
+   int iNH, iZ=0, iTemp;
+   real wNH, wZ=(real)0.0, wTemp;
+
+   Src_CRCooling_GetUniformIndex( LogNH,   NH,   Dim[0], iNH,   wNH   );
+   Src_CRCooling_GetUniformIndex( LogTemp, Temp, Dim[2], iTemp, wTemp );
+
+   if ( SrcTerms->CRCool_MMW_Table_Rank == 3 )
+      Src_CRCooling_GetZIndex( Redshift, Z, Dim[1], iZ, wZ );
+
+   const int iNH1   = iNH+1;
+   const int iZ1    = (SrcTerms->CRCool_MMW_Table_Rank == 3) ? iZ+1 : iZ;
+   const int iTemp1 = iTemp+1;
+   const int NZ     = Dim[1];
+   const int NNH    = Dim[0];
+
+#  define MMW_AT(_n,_z,_t) Mu[(_n) + NNH*((_z) + NZ*(_t))]
+   const real Mu000  = MMW_AT(iNH,  iZ,  iTemp );
+   const real Mu100  = MMW_AT(iNH1, iZ,  iTemp );
+   const real Mu001  = MMW_AT(iNH,  iZ,  iTemp1);
+   const real Mu101  = MMW_AT(iNH1, iZ,  iTemp1);
+   const real Mu00   = Mu000 + wNH  *(Mu100-Mu000);
+   const real Mu01   = Mu001 + wNH  *(Mu101-Mu001);
+   const real MuAtZ0 = Mu00  + wTemp*(Mu01 -Mu00 );
+
+   if ( SrcTerms->CRCool_MMW_Table_Rank == 2 )
+      return MuAtZ0;
+
+   const real Mu010  = MMW_AT(iNH,  iZ1, iTemp );
+   const real Mu110  = MMW_AT(iNH1, iZ1, iTemp );
+   const real Mu011  = MMW_AT(iNH,  iZ1, iTemp1);
+   const real Mu111  = MMW_AT(iNH1, iZ1, iTemp1);
+   const real Mu10   = Mu010 + wNH  *(Mu110-Mu010);
+   const real Mu11   = Mu011 + wNH  *(Mu111-Mu011);
+   const real MuAtZ1 = Mu10  + wTemp*(Mu11 -Mu10 );
+#  undef MMW_AT
+
+   return MuAtZ0 + wZ*(MuAtZ1-MuAtZ0);
+} // FUNCTION : Src_CRCooling_InterpolateMMW
+
+
 
 //-------------------------------------------------------------------------------------------------------
 // Function    :  Src_CRCooling
@@ -144,17 +304,67 @@ static void Src_CRCooling( real fluid[], const real B[],
 #  endif
 
 
-   const real NumDens         = fluid[DENS] * (real)AuxArray_Flt[0];
-   const real CR_CoolingRate  = (real)AuxArray_Flt[1] + (real)AuxArray_Flt[2];
-   const real Gas_HeatingRate = (real)AuxArray_Flt[1] + (real)AuxArray_Flt[2] * (real)AuxArray_Flt[3];
 #  ifdef COSMIC_RAY
-   const real Ecr             = fluid[CRAY];
+   const real Ecr = fluid[CRAY];
 #  elif ( defined CR_TWOMOMENT )
-   const real Ecr             = fluid[CR_E];
+   const real Ecr = fluid[CR_E];
 #  endif
 
-   const real dEcr = Ecr * ( EXP( -CR_CoolingRate*NumDens*dt ) - (real)1.0  );
-   const real dEth = Ecr * ( (real)1.0 - EXP( -Gas_HeatingRate*NumDens*dt ) );
+// Compute the gas internal energy density
+   real Egas = fluid[ENGY] - (real)0.5*( SQR(fluid[MOMX]) + SQR(fluid[MOMY]) + SQR(fluid[MOMZ]) )/fluid[DENS];
+#  ifdef MHD
+   Egas -= (real)0.5*( SQR(B[0]) + SQR(B[1]) + SQR(B[2]) );
+#  endif
+#  ifdef COSMIC_RAY
+   Egas -= Ecr;
+#  endif
+
+   const real Gamma_m1     = EoS->AuxArrayDevPtr_Flt[1];
+   const real Unit_D       = (real)SrcTerms->Unit_D;
+   const real CoulombLoss  = (real)AuxArray_Flt[0];
+   const real HadronicLoss = (real)AuxArray_Flt[1];
+   const real LossFrac     = (real)AuxArray_Flt[2];
+   const real mH_kB        = (real)AuxArray_Flt[3];
+   const real _mp          = (real)AuxArray_Flt[4];
+   const real _mH          = (real)AuxArray_Flt[5];
+   const real Redshift     = (real)AuxArray_Flt[6];
+   const real X            = (real)AuxArray_Flt[7];
+   const real Y            = (real)AuxArray_Flt[8];
+
+   const real RhoGas   = ( AuxArray_Int[0] >= 0 ) ? fluid[DENS] - fluid[AuxArray_Int[0]] : fluid[DENS];
+   const real RhoHcgs  = RhoGas * Unit_D * X;
+   const real LogNH    = LOG10( MAX(RhoHcgs * _mH, TINY_NUMBER) );
+   const real sEint    = MAX( Egas, MinEint ) / MAX( RhoGas, TINY_NUMBER );
+
+   const int  MaxMMWIter = 100;
+   real MuOld = (real)1.0;
+   real MuNew = MuOld;
+
+   for (int Iter=0; Iter<MaxMMWIter; Iter++)
+   {
+      const real Ln10 = (real)2.302585092994046;
+      const real Temp = MAX( Gamma_m1 * sEint * MuOld * mH_kB,
+                             EXP( Ln10 * SrcTerms->CRCool_MMW_Table_DevPtr[3][0] ) );
+      const real LogTemp = LOG10( MAX( Temp, TINY_NUMBER ) );
+      const real MuInterp = Src_CRCooling_InterpolateMMW( SrcTerms, LogNH, Redshift, LogTemp );
+
+      MuNew = (real)0.5*(MuInterp+MuOld);
+      if ( fabs( MuNew/MuOld - (real)1.0 ) <= (real)1.0e-2 )   break;
+
+      MuOld = MuNew;
+   }
+
+// Invert mu = 1/(X + Y/4 + xe*X), with Y = 1-X, to get xe.
+   const real XeRaw = ( (real)1.0/MuNew - X - (real)0.25*Y ) / MAX( X, TINY_NUMBER );
+   const real Xe = MIN( MAX(XeRaw, (real)0.0), (real)1.0 );
+   const real ElectronNumDens = RhoHcgs * _mH * Xe;
+   const real NucleonNumDens  = RhoGas * Unit_D * _mp;
+
+   const real CR_CoolingRate  = CoulombLoss * ElectronNumDens + HadronicLoss * NucleonNumDens;
+   const real Gas_HeatingRate = CoulombLoss * ElectronNumDens + HadronicLoss * NucleonNumDens * LossFrac;
+
+   const real dEcr = Ecr * ( EXP( -CR_CoolingRate*dt ) - (real)1.0  );
+   const real dEth = Ecr * ( (real)1.0 - EXP( -Gas_HeatingRate*dt ) );
 
 #  ifdef COSMIC_RAY
    fluid[CRAY] += dEcr;
