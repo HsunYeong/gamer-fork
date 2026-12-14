@@ -208,7 +208,7 @@ To ensure uniqueness and reproducibility, all particle UIDs should be assigned b
 `Par_SetParUID()` globally, rather than decided by individual MPI ranks. The particle
 UID must be first marked as `PUID_TBA` when the particle is created (e.g., in
 `Par_Init_ByFunction_Ptr()`, `Par_Init_ByFile()`, and
-`src/StarFormation/SF_CreateStar_AGORA.cpp`) before invoking `Par_SetParUID()` (e.g., at
+`src/StarFormation/SF_CreateStar_GeneralGalaxy.cpp`) before invoking `Par_SetParUID()` (e.g., at
 the end of `Init_GAMER()` and `SF_CreateStar()`). And `Par_SetParUID()` should be
 invoked _after_ all the particle creation within a single routine is complete.
 
