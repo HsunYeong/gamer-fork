@@ -94,17 +94,10 @@ void Src_SetAuxArray_CRCooling( double AuxArray_Flt[], int AuxArray_Int[] )
    AuxArray_Flt[3] = Const_mH / Const_kB * (UNIT_E/UNIT_M);
    AuxArray_Flt[4] = 1.0 / Const_mp;
    AuxArray_Flt[5] = 1.0 / Const_mH;
-# if defined(SUPPORT_GRACKLE) && !defined(COMOVING)
-   AuxArray_Flt[6] = GRACKLE_REDSHIFT;
-# else
-   AuxArray_Flt[6] = 0.0;
-#  endif
-#  ifdef SUPPORT_GRACKLE
-   AuxArray_Flt[7] = grackle_data->HydrogenFractionByMass;
-#  else
-   AuxArray_Flt[7] = 0.76;
-#  endif
-   AuxArray_Flt[8] = 1.0 - AuxArray_Flt[7];
+   AuxArray_Flt[6] = 1.0 / Const_me;
+   AuxArray_Flt[7] = GRACKLE_REDSHIFT;
+   AuxArray_Flt[8] = grackle_data->HydrogenFractionByMass;
+   AuxArray_Flt[9] = 1.0 - AuxArray_Flt[7];
 
    AuxArray_Int[0] = Idx_Undefined;
    AuxArray_Int[1] = Idx_Metal;
@@ -330,15 +323,16 @@ static void Src_CRCooling( real fluid[], const real B[],
    const real mH_kB        = (real)AuxArray_Flt[3];
    const real _mp          = (real)AuxArray_Flt[4];
    const real _mH          = (real)AuxArray_Flt[5];
-   const real Redshift     = (real)AuxArray_Flt[6];
-   const real X            = (real)AuxArray_Flt[7];
-   const real Y            = (real)AuxArray_Flt[8];
+   const real _me          = (real)AuxArray_Flt[6];
+   const real Redshift     = (real)AuxArray_Flt[7];
+   const real X            = (real)AuxArray_Flt[8];
+   const real Y            = (real)AuxArray_Flt[9];
 
    const int IdxUndefined = AuxArray_Int[0];
    const int IdxMetal     = AuxArray_Int[1];
    const int IdxElectron  = AuxArray_Int[2];
 
-   const real RhoGas   = ( IdxMetal != IdxUndefined ) ? fluid[DENS] - fluid[AuxArray_Int[0]] : fluid[DENS];
+   const real RhoGas   = ( IdxMetal != IdxUndefined ) ? fluid[DENS] - fluid[IdxMetal] : fluid[DENS];
    const real RhoHcgs  = RhoGas * Unit_D * X;
    const real NucleonNumDens  = RhoGas * Unit_D * _mp;
          real ElectronNumDens;
@@ -373,8 +367,7 @@ static void Src_CRCooling( real fluid[], const real B[],
    }
    else
    {
-//    e_density = rho_e * mp / me in GRACKLE
-      ElectronNumDens = fluid[IdxElectron] * Unit_D * _mp;
+      ElectronNumDens = fluid[IdxElectron] * Unit_D * _me;
    } // if ( IdxElectron == IdxUndefined )
 
    const real CR_CoolingRate  = CoulombLoss * ElectronNumDens + HadronicLoss * NucleonNumDens;
