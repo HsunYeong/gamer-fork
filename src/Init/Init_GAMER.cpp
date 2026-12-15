@@ -377,7 +377,7 @@ void Init_GAMER( int *argc, char ***argv )
 //     --> source terms violating this criterion (e.g., deleptonization) must be temporarily disabled before calling Src_AdvanceDt()
 #  ifdef CR_COOLING
    if ( SrcTerms.CRCooling  &&  GRACKLE_PRIMORDIAL == GRACKLE_PRI_CHE_CLOUDY )
-      CR_Cooling_Load_MMW_Table();
+      Src_CRCool_Load_MMW_Table();
 #  endif
    if ( OPT__INIT != INIT_BY_RESTART )
    {

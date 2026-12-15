@@ -476,6 +476,7 @@ extern real  *h_MMW_Table_mu;
 extern real  *h_MMW_Table_nH;
 extern real  *h_MMW_Table_z;
 extern real  *h_MMW_Table_Temp;
+extern double h_Src_CRCool_EngyDiff[2];
 #endif
 
 #ifdef CR_DELAY_INJECTION
@@ -555,7 +556,7 @@ extern real       (*h_Flu_Array_S_Out[2])[FLU_NOUT_S][ CUBE(PS1)               ]
 #ifdef MHD
 extern real       (*h_Mag_Array_S_In [2])[NCOMP_MAG ][ SRC_NXT_P1*SQR(SRC_NXT) ];
 #endif
-extern double     (*h_Corner_Array_S[2])[3];
+extern double     (*h_Corner_Array_S[2])[4];
 #if ( MODEL == HYDRO )
 extern real       (*h_SrcDlepProf_Data)[SRC_DLEP_PROF_NBINMAX];
 extern real        *h_SrcDlepProf_Radius;

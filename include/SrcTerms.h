@@ -110,6 +110,8 @@ struct SrcTerms_t
    int      *CRCool_AuxArrayDevPtr_Int;
    double    CRCool_CoulombLoss;
    double    CRCool_HadronicLoss;
+   double   *CRCool_EngyDiff;
+   bool      CRCool_RecordEngy;
    int       CRCool_MMW_Table_Rank;
    int       CRCool_MMW_Table_Dim[3];
    real     *CRCool_MMW_Table_DevPtr[4];  // [mu, nH, z, Temp]

@@ -4,15 +4,17 @@
 
 
 
-extern real *h_MMW_Table_mu;
-extern real *h_MMW_Table_nH;
-extern real *h_MMW_Table_z;
-extern real *h_MMW_Table_Temp;
+extern real   *h_MMW_Table_mu;
+extern real   *h_MMW_Table_nH;
+extern real   *h_MMW_Table_z;
+extern real   *h_MMW_Table_Temp;
+extern double  h_Src_CRCool_EngyDiff[2];
 #ifdef GPU
-extern real *d_MMW_Table_mu;
-extern real *d_MMW_Table_nH;
-extern real *d_MMW_Table_z;
-extern real *d_MMW_Table_Temp;
+extern real   *d_MMW_Table_mu;
+extern real   *d_MMW_Table_nH;
+extern real   *d_MMW_Table_z;
+extern real   *d_MMW_Table_Temp;
+extern double *d_Src_CRCool_EngyDiff;
 #endif
 
 // external functions and GPU-related set-up
@@ -37,6 +39,8 @@ void Src_SetCPUFunc_CRCooling( SrcFunc_t & );
 #ifdef GPU
 void Src_SetGPUFunc_CRCooling( SrcFunc_t & );
 void Src_PassData2GPU_CRCooling( const SrcTerms_t *SrcTerms );
+void Src_CopyDataFromGPU_CRCooling();
+void Src_ResetDataGPU_CRCooling();
 #endif
 void Src_WorkBeforeMajorFunc_CRCooling( const int lv, const double TimeNew, const double TimeOld, const double dt,
                                         double AuxArray_Flt[], int AuxArray_Int[] );
@@ -97,7 +101,7 @@ void Src_SetAuxArray_CRCooling( double AuxArray_Flt[], int AuxArray_Int[] )
    AuxArray_Flt[6] = 1.0 / Const_me;
    AuxArray_Flt[7] = GRACKLE_REDSHIFT;
    AuxArray_Flt[8] = grackle_data->HydrogenFractionByMass;
-   AuxArray_Flt[9] = 1.0 - AuxArray_Flt[7];
+   AuxArray_Flt[9] = 1.0 - grackle_data->HydrogenFractionByMass;
 
    AuxArray_Int[0] = Idx_Undefined;
    AuxArray_Int[1] = Idx_Metal;
@@ -419,9 +423,10 @@ void Src_WorkBeforeMajorFunc_CRCooling( const int lv, const double TimeNew, cons
                                         double AuxArray_Flt[], int AuxArray_Int[] )
 {
 
-// compute electron and proton number density (WIP)
-
 } // FUNCTION : Src_WorkBeforeMajorFunc_CRCooling
+
+
+
 #endif
 
 
@@ -431,7 +436,7 @@ void Src_WorkBeforeMajorFunc_CRCooling( const int lv, const double TimeNew, cons
 // Function    :  Src_PassData2GPU_CRCooling
 // Description :  Transfer data to GPU
 //
-// Note        :  1. Invoked by CR_Cooling_Load_MMW_Table()
+// Note        :  1. Invoked by Src_CRCool_Load_MMW_Table()
 //                2. Use synchronous transfer
 //
 // Parameter   :  None
@@ -453,6 +458,44 @@ void Src_PassData2GPU_CRCooling( const SrcTerms_t *SrcTerms )
    CUDA_CHECK_ERROR( cudaMemcpy( d_MMW_Table_Temp, h_MMW_Table_Temp, MMW_MemSize_Temp, cudaMemcpyHostToDevice ) );
 
 } // FUNCTION : Src_PassData2GPU_CRCooling
+
+
+
+//-------------------------------------------------------------------------------------------------------
+// Function    :  Src_CopyDataFromGPU_CRCooling
+// Description :  Transfer data from GPU
+//
+// Note        :  1. Invoked by Src_Aux_Record_CRCooling()
+//
+// Parameter   :  None
+//
+// Return      :  None
+//-------------------------------------------------------------------------------------------------------
+void Src_CopyDataFromGPU_CRCooling()
+{
+   CUDA_CHECK_ERROR( cudaMemcpy( h_Src_CRCool_EngyDiff, d_Src_CRCool_EngyDiff, 2*sizeof(double), cudaMemcpyDeviceToHost ) );
+
+} // FUNCTION : Src_CopyDataFromGPU_CRCooling
+
+
+
+//-------------------------------------------------------------------------------------------------------
+// Function    :  Src_ResetDataGPU_CRCooling
+// Description :  Transfer data from GPU
+//
+// Note        :  1. Invoked by Src_Aux_Record_CRCooling()
+//
+// Parameter   :  None
+//
+// Return      :  None
+//-------------------------------------------------------------------------------------------------------
+void Src_ResetDataGPU_CRCooling()
+{
+   CUDA_CHECK_ERROR(   cudaMemset( d_Src_CRCool_EngyDiff, 0, 2*sizeof(double) )  );
+
+} // FUNCTION : Src_ResetDataGPU_CRCooling
+
+
 #endif // #ifdef __CUDACC__
 
 
@@ -550,7 +593,7 @@ void Src_SetConstMemory_CRCooling( const double AuxArray_Flt[], const int AuxArr
 void Src_Init_CRCooling()
 {
 // initialize MMW table
-   CR_Cooling_Init_MMW_Table();
+   Src_CRCool_Init_MMW_Table();
 
 // set the auxiliary arrays
    Src_SetAuxArray_CRCooling( Src_CRCool_AuxArray_Flt, Src_CRCool_AuxArray_Int );

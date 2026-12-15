@@ -257,6 +257,7 @@ void Init_Load_Parameter()
    ReadPara->Add( "SRC_CR_COOLING",             &SrcTerms.CRCooling,              false,           Useless_bool,  Useless_bool   );
    ReadPara->Add( "SRC_CR_COULOMB_LOSS",        &SrcTerms.CRCool_CoulombLoss,     1.65e-16,        Eps_double,    NoMax_double   );
    ReadPara->Add( "SRC_CR_HADRONIC_LOSS",       &SrcTerms.CRCool_HadronicLoss,    5.86e-16,        Eps_double,    NoMax_double   );
+   ReadPara->Add( "SRC_RECORD_CR_COOLING",      &SrcTerms.CRCool_RecordEngy,      true,            Useless_bool,  Useless_bool   );
 #  endif
 #  ifdef CR_DELAY_INJECTION
    ReadPara->Add( "SRC_CR_DELAY_INJECTION",     &SrcTerms.CRDelayInjection,       false,           Useless_bool,  Useless_bool   );

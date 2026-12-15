@@ -539,7 +539,7 @@ real   (*h_Flu_Array_S_Out[2])[FLU_NOUT_S][ CUBE(PS1)      ]         = { NULL, N
 #ifdef MHD
 real   (*h_Mag_Array_S_In [2])[NCOMP_MAG][ SRC_NXT_P1*SQR(SRC_NXT) ] = { NULL, NULL };
 #endif
-double (*h_Corner_Array_S[2])[3]                                     = { NULL, NULL };
+double (*h_Corner_Array_S[2])[4]                                     = { NULL, NULL };
 #if ( MODEL == HYDRO )
 real   (*h_SrcDlepProf_Data)[SRC_DLEP_PROF_NBINMAX]                  = NULL;
 real    *h_SrcDlepProf_Radius                                        = NULL;
@@ -554,6 +554,7 @@ real    *h_MMW_Table_mu                                              = NULL;
 real    *h_MMW_Table_nH                                              = NULL;
 real    *h_MMW_Table_z                                               = NULL;
 real    *h_MMW_Table_Temp                                            = NULL;
+double   h_Src_CRCool_EngyDiff[2]                                    = { 0.0, 0.0 };
 #endif
 
 // 4. GPU (device) global memory arrays
@@ -639,7 +640,7 @@ real   (*d_Flu_Array_S_Out)[FLU_NOUT_S][ CUBE(PS1)      ]            = NULL;
 #ifdef MHD
 real   (*d_Mag_Array_S_In)[NCOMP_MAG  ][ SRC_NXT_P1*SQR(SRC_NXT) ]   = NULL;
 #endif
-double (*d_Corner_Array_S)[3]                                        = NULL;
+double (*d_Corner_Array_S)[4]                                        = NULL;
 #if ( MODEL == HYDRO )
 real   (*d_SrcDlepProf_Data)[SRC_DLEP_PROF_NBINMAX]                  = NULL;
 real    *d_SrcDlepProf_Radius                                        = NULL;
@@ -654,6 +655,7 @@ real    *d_MMW_Table_mu                                              = NULL;
 real    *d_MMW_Table_nH                                              = NULL;
 real    *d_MMW_Table_z                                               = NULL;
 real    *d_MMW_Table_Temp                                            = NULL;
+double  *d_Src_CRCool_EngyDiff                                       = NULL;
 #endif
 
 #endif // #ifdef GPU
@@ -856,6 +858,11 @@ int main( int argc, char *argv[] )
       if ( ELBDM_RESCALE_MASS_ERROR  &&  Step % ELBDM_RESCALE_MASS_STEPS == 0 )
       TIMING_FUNC(   ELBDM_RescaleMassError(),        Timer_Main[4],   TIMER_ON   );
 #     endif // #if ( MODEL == ELBDM )
+
+#     ifdef CR_COOLING
+      if ( SrcTerms.CRCooling  &&  SrcTerms.CRCool_RecordEngy )
+      TIMING_FUNC(   Src_Aux_Record_CRCooling(),      Timer_Main[4],   TIMER_ON   );
+#     endif
 //    ---------------------------------------------------------------------------------------------------
 
 

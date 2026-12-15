@@ -183,6 +183,7 @@ SRC_EC_DTCOEF                -1.0         # exact-cooling: safety factor of the 
 SRC_CR_COOLING                1           # enable cosmic ray cooling (Coulomb collision and hadronic collision) [0]
 SRC_CR_COULOMB_LOSS           1.65e-16    # coulomb loss (might consider hard coding)
 SRC_CR_HADRONIC_LOSS          5.86e-16    # hadronic loss
+SRC_RECORD_CR_COOLING         1           # record energy change during cr cooling source term
 SRC_CR_DELAY_INJECTION        0           # store CR energy from feedback to a passive scalar temporary to improve stability [0]
 SRC_CR_DELAY_TIME             4.0e-5      # time scale (in code unit) to gradually inject CR energy from SNe feedback (<0: intantaneous injection) [1.0e-3]
 SRC_USER                      0           # user-defined source terms -> edit "Src_User.cpp" [0]

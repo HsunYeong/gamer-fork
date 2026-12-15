@@ -31,7 +31,7 @@
 void Src_Prepare( const int lv, const double PrepTime,
                   real h_Flu_Array_S_In[][FLU_NIN_S][ CUBE(SRC_NXT)           ],
                   real h_Mag_Array_S_In[][NCOMP_MAG][ SRC_NXT_P1*SQR(SRC_NXT) ],
-                  double h_Corner_Array_S[][3],
+                  double h_Corner_Array_S[][4],
                   const int NPG, const int *PID0_List )
 {
 
@@ -77,6 +77,7 @@ void Src_Prepare( const int lv, const double PrepTime,
 
 //       corner coordinates
          for (int d=0; d<3; d++)    h_Corner_Array_S[N][d] = amr->patch[0][lv][PID]->EdgeL[d] + dh_half;
+         h_Corner_Array_S[N][3] = (amr->patch[0][lv][PID]->son == -1) ? 1.0 : 0.0;
       } // for (int LocalID=0; LocalID<8; LocalID++)
    } // for (int TID=0; TID<NPG; TID++)
 

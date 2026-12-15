@@ -74,7 +74,7 @@ void Init_MemAllocate_Fluid( const int Flu_NPatchGroup, const int Pot_NPatchGrou
 #     ifdef MHD
       h_Mag_Array_S_In     [t] = new real [Src_NPatch][NCOMP_MAG ][ SRC_NXT_P1*SQR(SRC_NXT) ];
 #     endif
-      h_Corner_Array_S     [t] = new double [Src_NPatch][3];
+      h_Corner_Array_S     [t] = new double [Src_NPatch][4];
       }
 
 #     if ( MODEL == ELBDM )
@@ -87,7 +87,11 @@ void Init_MemAllocate_Fluid( const int Flu_NPatchGroup, const int Pot_NPatchGrou
    } // for (int t=0; t<2; t++)
 
 #  ifdef CR_COOLING
-   if ( SrcTerms.CRCooling  &&  GRACKLE_PRIMORDIAL == GRACKLE_PRI_CHE_CLOUDY ) {
+   if ( SrcTerms.CRCooling ) {
+   if ( SrcTerms.CRCool_RecordEngy )
+   SrcTerms.CRCool_EngyDiff = h_Src_CRCool_EngyDiff;
+
+   if (  GRACKLE_PRIMORDIAL == GRACKLE_PRI_CHE_CLOUDY ) {
    const int *MMW_Dim = SrcTerms.CRCool_MMW_Table_Dim;
    const long MMW_Size = (long)MMW_Dim[0] * MMW_Dim[1] * MMW_Dim[2];
    h_MMW_Table_mu   = new real [MMW_Size];
@@ -99,6 +103,7 @@ void Init_MemAllocate_Fluid( const int Flu_NPatchGroup, const int Pot_NPatchGrou
    SrcTerms.CRCool_MMW_Table_DevPtr[1] = h_MMW_Table_nH;
    SrcTerms.CRCool_MMW_Table_DevPtr[2] = h_MMW_Table_z;
    SrcTerms.CRCool_MMW_Table_DevPtr[3] = h_MMW_Table_Temp;
+   }
    }
 #  endif
 
