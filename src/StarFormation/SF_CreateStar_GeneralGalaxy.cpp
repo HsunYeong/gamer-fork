@@ -191,6 +191,9 @@ void SF_CreateStar_GeneralGalaxy( const int lv, const real TimeNew, const real d
 #           if   ( DUAL_ENERGY == DE_ENPY )
             Pres[k][j][i] = Hydro_DensDual2Pres( fluid[DENS][k][j][i], fluid[DUAL][k][j][i],
                                                  EoS_AuxArray_Flt[1], CheckMinPres_Yes, MIN_PRES );
+#           ifdef COSMIC_RAY
+            Pres[k][j][i] += EoS_CREint2CRPres_CPUPtr( fluid[CRAY][k][j][i], EoS_AuxArray_Flt, EoS_AuxArray_Int, h_EoS_Table );
+#           endif
 #           elif ( DUAL_ENERGY == DE_EINT )
 #           error : DE_EINT is NOT supported yet !!
 #           endif
@@ -410,8 +413,21 @@ void SF_CreateStar_GeneralGalaxy( const int lv, const real TimeNew, const real d
 #        endif
 
 #        ifdef DUAL_ENERGY
-         fluid[DUAL][k][j][i] *= POW( GasMFracLeft, 2.0-EoS_AuxArray_Flt[0] );
+#        if ( EOS != EOS_GAMMA  &&  EOS != EOS_ISOTHERMAL  &&  NCOMP_PASSIVE > 0 )
+         real Passive[NCOMP_PASSIVE];
+         for (int v=0; v<NCOMP_PASSIVE; v++)    Passive[v] = fluid[ NCOMP_FLUID + v ][k][j][i];
+#        else
+         const real *Passive = NULL;
 #        endif
+
+         fluid[DUAL][k][j][i] = Hydro_Con2Dual( fluid[DENS][k][j][i], fluid[MOMX][k][j][i], fluid[MOMY][k][j][i],
+                                                fluid[MOMZ][k][j][i], fluid[ENGY][k][j][i], Passive, Emag,
+                                                EoS_DensEint2Pres_CPUPtr, EoS_CREint2CRPres_CPUPtr,
+                                                EoS_AuxArray_Flt, EoS_AuxArray_Int, h_EoS_Table, PassiveFloorMask );
+#        endif // #ifdef DUAL_ENERGY
+
+         if ( UseMetal )
+         fluid[Idx_Metal][k][j][i] *= GasMFracLeft;
 
 #        ifdef SUPPORT_GRACKLE
          if ( GRACKLE_PRIMORDIAL >= GRACKLE_PRI_CHE_NSPE6 ) {
@@ -434,12 +450,6 @@ void SF_CreateStar_GeneralGalaxy( const int lv, const real TimeNew, const real d
          fluid[Idx_DII  ][k][j][i] *= GasMFracLeft;
          fluid[Idx_HDI  ][k][j][i] *= GasMFracLeft;
          }
-
-         if ( GRACKLE_METAL )
-         fluid[Idx_Metal][k][j][i] *= GasMFracLeft;
-
-         if ( GRACKLE_DUST )
-         fluid[Idx_Dust ][k][j][i] *= GasMFracLeft;
 #        endif
 
       } // i,j,k
