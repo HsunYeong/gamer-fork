@@ -87,7 +87,7 @@ void Init_MemAllocate_Fluid( const int Flu_NPatchGroup, const int Pot_NPatchGrou
    } // for (int t=0; t<2; t++)
 
 #  ifdef CR_COOLING
-   if ( SrcTerms.CRCooling ) {
+   if ( SrcTerms.CRCooling  &&  GRACKLE_PRIMORDIAL == GRACKLE_PRI_CHE_CLOUDY ) {
    const int *MMW_Dim = SrcTerms.CRCool_MMW_Table_Dim;
    const long MMW_Size = (long)MMW_Dim[0] * MMW_Dim[1] * MMW_Dim[2];
    h_MMW_Table_mu   = new real [MMW_Size];

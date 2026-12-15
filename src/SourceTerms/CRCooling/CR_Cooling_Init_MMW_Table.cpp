@@ -15,7 +15,7 @@ void CR_Cooling_Init_MMW_Table()
    if ( !GRACKLE_ACTIVATE )
       Aux_Error( ERROR_INFO, "CR_COOLING requires Grackle to be activated !!\n" );
 
-   if ( GRACKLE_PRIMORDIAL == 0 )
+   if ( GRACKLE_PRIMORDIAL == GRACKLE_PRI_CHE_CLOUDY )
    {
       cloudy_data *cloudy = &grackle_rates.cloudy_primordial;
 
@@ -52,9 +52,21 @@ void CR_Cooling_Init_MMW_Table()
                     TableSize, ExpectedSize );
    }
    else
-      Aux_Error( ERROR_INFO, "CR_COOLING MMW table currently requires GRACKLE_PRIMORDIAL == 0 !!\n" );
+   {
+      if ( Idx_e == Idx_Undefined )
+         Aux_Error( ERROR_INFO, "Idx_e is undefined !!\n" );
+
+      SrcTerms.CRCool_MMW_Table_Rank      = 0;
+      SrcTerms.CRCool_MMW_Table_Dim[0]    = 0;
+      SrcTerms.CRCool_MMW_Table_Dim[1]    = 0;
+      SrcTerms.CRCool_MMW_Table_Dim[2]    = 0;
+      SrcTerms.CRCool_MMW_Table_DevPtr[0] = NULL;
+      SrcTerms.CRCool_MMW_Table_DevPtr[1] = NULL;
+      SrcTerms.CRCool_MMW_Table_DevPtr[2] = NULL;
+      SrcTerms.CRCool_MMW_Table_DevPtr[3] = NULL;
+   }
 #  else
-   Aux_Error( ERROR_INFO, "CR_COOLING MMW table requires SUPPORT_GRACKLE !!\n" );
+   Aux_Error( ERROR_INFO, "CR_COOLING requires SUPPORT_GRACKLE !!\n" );
 #  endif
 } // FUNCTION : CR_Cooling_Init_MMW_Table
 
@@ -65,6 +77,8 @@ void CR_Cooling_Load_MMW_Table()
 {
 #  ifdef SUPPORT_GRACKLE
    if ( !SrcTerms.CRCooling )   return;
+
+   if ( GRACKLE_PRIMORDIAL != GRACKLE_PRI_CHE_CLOUDY )   return;
 
    cloudy_data *cloudy = &grackle_rates.cloudy_primordial;
 

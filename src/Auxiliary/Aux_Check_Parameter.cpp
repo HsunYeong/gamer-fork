@@ -2112,6 +2112,10 @@ void Aux_Check_Parameter()
 #     error : ERROR : must enable COSMIC_RAY or CR_TWOMOMENT !!
 #  endif
 
+#  ifndef SUPPORT_GRACKLE
+#     error : ERROR : must enable SUPPORT_GRACKLE !!
+#  endif
+
 // warning
 // ------------------------------
    if ( MPI_Rank == 0 ) {

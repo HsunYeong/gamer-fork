@@ -294,7 +294,7 @@ int CUAPI_MemAllocate_Fluid( const int Flu_NPG, const int Pot_NPG, const int Src
    }
 
 #  ifdef CR_COOLING
-   if ( SrcTerms.CRCooling ) {
+   if ( SrcTerms.CRCooling  &&  GRACKLE_PRIMORDIAL == GRACKLE_PRI_CHE_CLOUDY ) {
    CUDA_CHECK_MALLOC(  cudaMalloc( (void**) &d_MMW_Table_mu,         MMW_MemSize_mu       )  );
    CUDA_CHECK_MALLOC(  cudaMalloc( (void**) &d_MMW_Table_nH,         MMW_MemSize_nH       )  );
    CUDA_CHECK_MALLOC(  cudaMalloc( (void**) &d_MMW_Table_z,          MMW_MemSize_z        )  );
@@ -377,7 +377,7 @@ int CUAPI_MemAllocate_Fluid( const int Flu_NPG, const int Pot_NPG, const int Src
    } // for (int t=0; t<2; t++)
 
 #  ifdef CR_COOLING
-   if ( SrcTerms.CRCooling ) {
+   if ( SrcTerms.CRCooling  &&  GRACKLE_PRIMORDIAL == GRACKLE_PRI_CHE_CLOUDY ) {
    CUDA_CHECK_MALLOC(  cudaMallocHost( (void**) &h_MMW_Table_mu,    MMW_MemSize_mu         )  );
    CUDA_CHECK_MALLOC(  cudaMallocHost( (void**) &h_MMW_Table_nH,    MMW_MemSize_nH         )  );
    CUDA_CHECK_MALLOC(  cudaMallocHost( (void**) &h_MMW_Table_z,     MMW_MemSize_z          )  );

@@ -105,7 +105,10 @@ void Src_SetAuxArray_CRCooling( double AuxArray_Flt[], int AuxArray_Int[] )
    AuxArray_Flt[7] = 0.76;
 #  endif
    AuxArray_Flt[8] = 1.0 - AuxArray_Flt[7];
-   AuxArray_Int[0] = Idx_Metal;
+
+   AuxArray_Int[0] = Idx_Undefined;
+   AuxArray_Int[1] = Idx_Metal;
+   AuxArray_Int[2] = Idx_e;
 
 } // FUNCTION : Src_SetAuxArray_CRCooling
 #endif // #ifndef __CUDACC__
@@ -225,11 +228,11 @@ static real Src_CRCooling_InterpolateMMW( const SrcTerms_t *SrcTerms,
    int iNH, iZ=0, iTemp;
    real wNH, wZ=(real)0.0, wTemp;
 
-   Src_CRCooling_GetUniformIndex( LogNH,   NH,   Dim[0], iNH,   wNH   );
-   Src_CRCooling_GetUniformIndex( LogTemp, Temp, Dim[2], iTemp, wTemp );
+   Src_CRCooling_SearchIndexUniform( LogNH,   NH,   Dim[0], iNH,   wNH   );
+   Src_CRCooling_SearchIndexUniform( LogTemp, Temp, Dim[2], iTemp, wTemp );
 
    if ( SrcTerms->CRCool_MMW_Table_Rank == 3 )
-      Src_CRCooling_GetZIndex( Redshift, Z, Dim[1], iZ, wZ );
+      Src_CRCooling_SearchIndexBinary( Redshift, Z, Dim[1], iZ, wZ );
 
    const int iNH1   = iNH+1;
    const int iZ1    = (SrcTerms->CRCool_MMW_Table_Rank == 3) ? iZ+1 : iZ;
@@ -331,34 +334,48 @@ static void Src_CRCooling( real fluid[], const real B[],
    const real X            = (real)AuxArray_Flt[7];
    const real Y            = (real)AuxArray_Flt[8];
 
-   const real RhoGas   = ( AuxArray_Int[0] >= 0 ) ? fluid[DENS] - fluid[AuxArray_Int[0]] : fluid[DENS];
+   const int IdxUndefined = AuxArray_Int[0];
+   const int IdxMetal     = AuxArray_Int[1];
+   const int IdxElectron  = AuxArray_Int[2];
+
+   const real RhoGas   = ( IdxMetal != IdxUndefined ) ? fluid[DENS] - fluid[AuxArray_Int[0]] : fluid[DENS];
    const real RhoHcgs  = RhoGas * Unit_D * X;
-   const real LogNH    = LOG10( MAX(RhoHcgs * _mH, TINY_NUMBER) );
-   const real sEint    = MAX( Egas, MinEint ) / MAX( RhoGas, TINY_NUMBER );
-
-   const int  MaxMMWIter = 100;
-   real MuOld = (real)1.0;
-   real MuNew = MuOld;
-
-   for (int Iter=0; Iter<MaxMMWIter; Iter++)
-   {
-      const real Ln10 = (real)2.302585092994046;
-      const real Temp = MAX( Gamma_m1 * sEint * MuOld * mH_kB,
-                             EXP( Ln10 * SrcTerms->CRCool_MMW_Table_DevPtr[3][0] ) );
-      const real LogTemp = LOG10( MAX( Temp, TINY_NUMBER ) );
-      const real MuInterp = Src_CRCooling_InterpolateMMW( SrcTerms, LogNH, Redshift, LogTemp );
-
-      MuNew = (real)0.5*(MuInterp+MuOld);
-      if ( fabs( MuNew/MuOld - (real)1.0 ) <= (real)1.0e-2 )   break;
-
-      MuOld = MuNew;
-   }
-
-// Invert mu = 1/(X + Y/4 + xe*X), with Y = 1-X, to get xe.
-   const real XeRaw = ( (real)1.0/MuNew - X - (real)0.25*Y ) / MAX( X, TINY_NUMBER );
-   const real Xe = MIN( MAX(XeRaw, (real)0.0), (real)1.0 );
-   const real ElectronNumDens = RhoHcgs * _mH * Xe;
    const real NucleonNumDens  = RhoGas * Unit_D * _mp;
+         real ElectronNumDens;
+
+   if ( IdxElectron == IdxUndefined )
+   {
+      const real LogNH    = LOG10( MAX(RhoHcgs * _mH, TINY_NUMBER) );
+      const real sEint    = MAX( Egas, MinEint ) / MAX( RhoGas, TINY_NUMBER );
+
+      const int  MaxMMWIter = 100;
+      real MuOld = (real)1.0;
+      real MuNew = MuOld;
+
+      for (int Iter=0; Iter<MaxMMWIter; Iter++)
+      {
+         const real Ln10 = (real)2.302585092994046;
+         const real Temp = MAX( Gamma_m1 * sEint * MuOld * mH_kB,
+                                EXP( Ln10 * SrcTerms->CRCool_MMW_Table_DevPtr[3][0] ) );
+         const real LogTemp = LOG10( MAX( Temp, TINY_NUMBER ) );
+         const real MuInterp = Src_CRCooling_InterpolateMMW( SrcTerms, LogNH, Redshift, LogTemp );
+
+         MuNew = (real)0.5*(MuInterp+MuOld);
+         if ( fabs( MuNew/MuOld - (real)1.0 ) <= (real)1.0e-2 )   break;
+
+         MuOld = MuNew;
+      }
+
+//    Invert mu = 1/(X + Y/4 + xe*X), with Y = 1-X, to get xe.
+      const real XeRaw = ( (real)1.0/MuNew - X - (real)0.25*Y ) / MAX( X, TINY_NUMBER );
+      const real Xe = MIN( MAX(XeRaw, (real)0.0), (real)1.0 );
+      ElectronNumDens = RhoHcgs * _mH * Xe;
+   }
+   else
+   {
+//    e_density = rho_e * mp / me in GRACKLE
+      ElectronNumDens = fluid[IdxElectron] * Unit_D * _mp;
+   } // if ( IdxElectron == IdxUndefined )
 
    const real CR_CoolingRate  = CoulombLoss * ElectronNumDens + HadronicLoss * NucleonNumDens;
    const real Gas_HeatingRate = CoulombLoss * ElectronNumDens + HadronicLoss * NucleonNumDens * LossFrac;

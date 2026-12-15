@@ -724,7 +724,8 @@ def load_arguments( sys_setting : SystemSetting ):
 
     parser.add_argument( "--cr_cooling", type=str2bool, metavar="BOOLEAN", gamer_name="CR_COOLING",
                          default=False,
-                         help="Enable cosmic-ray cooling.\n"
+                         constraint={ True:{"grackle":True} },
+                         help="Enable cosmic-ray cooling. Must enable <--grackle>.\n"
                        )
 
     parser.add_argument( "--cr_delay_injection", type=str2bool, metavar="BOOLEAN", gamer_name="CR_DELAY_INJECTION",

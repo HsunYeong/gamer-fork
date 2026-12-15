@@ -376,7 +376,8 @@ void Init_GAMER( int *argc, char ***argv )
 // --> must ensure each source term does not modify any fluid field (e.g., gas internal energy) when dt=0.0
 //     --> source terms violating this criterion (e.g., deleptonization) must be temporarily disabled before calling Src_AdvanceDt()
 #  ifdef CR_COOLING
-   if ( SrcTerms.CRCooling )    CR_Cooling_Load_MMW_Table();
+   if ( SrcTerms.CRCooling  &&  GRACKLE_PRIMORDIAL == GRACKLE_PRI_CHE_CLOUDY )
+      CR_Cooling_Load_MMW_Table();
 #  endif
    if ( OPT__INIT != INIT_BY_RESTART )
    {
