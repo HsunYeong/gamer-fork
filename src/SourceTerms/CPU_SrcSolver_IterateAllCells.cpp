@@ -11,8 +11,8 @@
 #include "CUDA_ConstMemory.h"
 
 // parallel reduction routine
-#define RED_NTHREAD  DT_FLU_BLOCK_SIZE
-#define RED_MAX
+#define RED_NTHREAD  SRC_BLOCK_SIZE
+#define RED_SUM
 
 #ifdef SRC_USE_SHUFFLE
 #  include "../../GPU_Utility/CUUTI_BlockReduction_Shuffle.cu"
