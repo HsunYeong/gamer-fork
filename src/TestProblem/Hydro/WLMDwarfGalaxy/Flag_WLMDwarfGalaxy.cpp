@@ -51,8 +51,12 @@ bool Flag_WLMDwarfGalaxy( const int i, const int j, const int k, const int lv, c
 
 // pressure, assuming no contribution from the magnetic field and passive scalars
    const bool   CheckMinPres_Yes = true;
-   const real   Emag    = NULL_REAL;
    const real  *Passive = NULL;
+#  ifdef MHD
+   const real   Emag    = MHD_GetCellCenteredBEnergyInPatch( lv, PID, i, j, k, amr->MagSg[lv] );
+#  else
+   const real   Emag    = NULL_REAL;
+#  endif
 
    const real   Pres    = Hydro_Con2Pres( Dens, MomX, MomY, MomZ, Engy, Passive,
                                           CheckMinPres_Yes, MIN_PRES, PassiveFloorMask, Emag,
