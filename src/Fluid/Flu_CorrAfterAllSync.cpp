@@ -43,8 +43,14 @@
 void Flu_CorrAfterAllSync()
 {
 
-// nothing to do if there are only base-level patches
-   if ( NLEVEL == 1  ||  NPatchTotal[1] == 0 )     return;
+#  if ( defined MASSIVE_PARTICLES  &&  defined STORE_PAR_POT )
+   const bool RecomputeParPot = ( OPT__FREEZE_PAR  &&  ( OPT__SELF_GRAVITY || OPT__EXT_POT ) );
+#  else
+   const bool RecomputeParPot = false;
+#  endif
+
+// nothing to do if there are only base-level patches unless particles are freezed
+   if ( ( NLEVEL == 1  ||  NPatchTotal[1] == 0 )  &&  !RecomputeParPot )     return;
 
 
    if ( OPT__VERBOSE  &&  MPI_Rank == 0 )
