@@ -2091,6 +2091,9 @@ void Check_InputPara( const char *FileName, const int FormatVersion )
 #  ifdef CR_DIFFUSION
    LoadField( "Dt__CR_Diffusion",        &RS.Dt__CR_Diffusion,        SID, TID, NonFatal, &RT.Dt__CR_Diffusion,         1, NonFatal );
 #  endif
+#  ifdef CR_COOLING
+   LoadField( "Dt__CRCooling",           &RS.Dt__CRCooling,           SID, TID, NonFatal, &RT.Dt__CRCooling,            1, NonFatal );
+#  endif
 #  ifdef SUPPORT_GRACKLE
    LoadField( "Dt__GrackleCooling",      &RS.Dt__GrackleCooling,      SID, TID, NonFatal, &RT.Dt__GrackleCooling,       1, NonFatal );
 #  endif
@@ -2296,9 +2299,17 @@ void Check_InputPara( const char *FileName, const int FormatVersion )
    LoadField( "Src_User",                &RS.Src_User,                SID, TID, NonFatal, &RT.Src_User,                 1, NonFatal );
    LoadField( "Src_GPU_NPGroup",         &RS.Src_GPU_NPGroup,         SID, TID, NonFatal, &RT.Src_GPU_NPGroup,          1, NonFatal );
    LoadField( "Src_ExactCooling",        &RS.Src_ExactCooling,        SID, TID, NonFatal, &RT.Src_ExactCooling,         1, NonFatal );
+#  ifdef COSMIC_RAY
+   LoadField( "Src_CRCooling",           &RS.Src_CRCooling,           SID, TID, NonFatal, &RT.Src_CRCooling,            1, NonFatal );
+#  endif
 #  ifdef EXACT_COOLING
    LoadField( "Src_EC_TEF_N",            &RS.Src_EC_TEF_N,            SID, TID, NonFatal, &RT.Src_EC_TEF_N,             1, NonFatal );
    LoadField( "Src_EC_dtCoef",           &RS.Src_EC_dtCoef,           SID, TID, NonFatal, &RT.Src_EC_dtCoef,            1, NonFatal );
+#  endif
+#  ifdef CR_COOLING
+   LoadField( "Src_CRCool_CoulombLoss",  &RS.Src_CRCool_CoulombLoss,  SID, TID, NonFatal, &RT.Src_CRCool_CoulombLoss,   1, NonFatal );
+   LoadField( "Src_CRCool_HadronicLoss", &RS.Src_CRCool_HadronicLoss, SID, TID, NonFatal, &RT.Src_CRCool_HadronicLoss,  1, NonFatal );
+   LoadField( "Src_Record_CRCooling",    &RS.Src_Record_CRCooling,    SID, TID, NonFatal, &RT.Src_Record_CRCooling,     1, NonFatal );
 #  endif
 
 // Grackle

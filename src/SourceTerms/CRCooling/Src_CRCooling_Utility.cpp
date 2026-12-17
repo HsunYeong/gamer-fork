@@ -302,4 +302,3 @@ real GetMinCoolingTime( const int lv )
 
 
 #endif // #ifdef CR_COOLING
-

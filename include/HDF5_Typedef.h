@@ -177,6 +177,7 @@ struct Makefile_t
    int EoS;
    int BarotropicEoS;
    int ExactCooling;
+   int CRCooling;
 
 #  elif ( MODEL == ELBDM )
    int ELBDMScheme;

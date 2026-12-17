@@ -2259,6 +2259,12 @@ void FillIn_Makefile( Makefile_t &Makefile )
    Makefile.ExactCooling           = 0;
 #  endif
 
+#  ifdef CR_COOLING
+   Makefile.CRCooling              = 1;
+#  else
+   Makefile.CRCooling              = 0;
+#  endif
+
 
 #  elif ( MODEL == ELBDM )
 
@@ -2739,6 +2745,9 @@ void FillIn_InputPara( InputPara_t &InputPara, const int NFieldStored, char Fiel
 #  ifdef CR_DIFFUSION
    InputPara.Dt__CR_Diffusion        = DT__CR_DIFFUSION;
 #  endif
+#  ifdef CR_COOLING
+   InputPara.Dt__CRCooling           = DT__CR_COOLING;
+#  endif
 #  ifdef SUPPORT_GRACKLE
    InputPara.Dt__GrackleCooling      = DT__GRACKLE_COOLING;
 #  endif
@@ -2966,9 +2975,17 @@ void FillIn_InputPara( InputPara_t &InputPara, const int NFieldStored, char Fiel
    InputPara.Src_Deleptonization     = SrcTerms.Deleptonization;
    InputPara.Src_User                = SrcTerms.User;
    InputPara.Src_ExactCooling        = SrcTerms.ExactCooling;
+#  ifdef COSMIC_RAY
+   InputPara.Src_CRCooling           = SrcTerms.CRCooling;
+#  endif
 #  ifdef EXACT_COOLING
    InputPara.Src_EC_TEF_N            = SrcTerms.EC_TEF_N;
    InputPara.Src_EC_dtCoef           = SrcTerms.EC_dtCoef;
+#  endif
+#  ifdef CR_COOLING
+   InputPara.Src_CRCool_CoulombLoss  = SrcTerms.CRCool_CoulombLoss;
+   InputPara.Src_CRCool_HadronicLoss = SrcTerms.CRCool_HadronicLoss;
+   InputPara.Src_Record_CRCooling    = SrcTerms.CRCool_RecordEngy;
 #  endif
    InputPara.Src_GPU_NPGroup         = SRC_GPU_NPGROUP;
 
@@ -3858,6 +3875,9 @@ void GetCompound_InputPara( hid_t &H5_TypeID, const int NFieldStored )
 #  ifdef CR_DIFFUSION
    H5Tinsert( H5_TypeID, "Dt__CR_Diffusion",        HOFFSET(InputPara_t,Dt__CR_Diffusion       ), H5T_NATIVE_DOUBLE  );
 #  endif
+#  ifdef CR_COOLING
+   H5Tinsert( H5_TypeID, "Dt__CRCooling",           HOFFSET(InputPara_t,Dt__CRCooling          ), H5T_NATIVE_DOUBLE  );
+#  endif
 #  ifdef SUPPORT_GRACKLE
    H5Tinsert( H5_TypeID, "Dt__GrackleCooling",      HOFFSET(InputPara_t,Dt__GrackleCooling     ), H5T_NATIVE_DOUBLE  );
 #  endif
@@ -4094,9 +4114,17 @@ void GetCompound_InputPara( hid_t &H5_TypeID, const int NFieldStored )
    H5Tinsert( H5_TypeID, "Src_User",                HOFFSET(InputPara_t,Src_User               ), H5T_NATIVE_INT              );
    H5Tinsert( H5_TypeID, "Src_GPU_NPGroup",         HOFFSET(InputPara_t,Src_GPU_NPGroup        ), H5T_NATIVE_INT              );
    H5Tinsert( H5_TypeID, "Src_ExactCooling",        HOFFSET(InputPara_t,Src_ExactCooling       ), H5T_NATIVE_INT              );
+#  ifdef COSMIC_RAY
+   H5Tinsert( H5_TypeID, "Src_CRCooling",           HOFFSET(InputPara_t,Src_CRCooling          ), H5T_NATIVE_INT              );
+#  endif
 #  ifdef EXACT_COOLING
    H5Tinsert( H5_TypeID, "Src_EC_TEF_N",            HOFFSET(InputPara_t,Src_EC_TEF_N           ), H5T_NATIVE_INT              );
    H5Tinsert( H5_TypeID, "Src_EC_dtCoef",           HOFFSET(InputPara_t,Src_EC_dtCoef          ), H5T_NATIVE_DOUBLE           );
+#  endif
+#  ifdef CR_COOLING
+   H5Tinsert( H5_TypeID, "Src_CRCool_CoulombLoss",  HOFFSET(InputPara_t,Src_CRCool_CoulombLoss ), H5T_NATIVE_DOUBLE           );
+   H5Tinsert( H5_TypeID, "Src_CRCool_HadronicLoss", HOFFSET(InputPara_t,Src_CRCool_HadronicLoss), H5T_NATIVE_DOUBLE           );
+   H5Tinsert( H5_TypeID, "Src_Record_CRCooling",    HOFFSET(InputPara_t,Src_Record_CRCooling   ), H5T_NATIVE_INT              );
 #  endif
 
 // Grackle
