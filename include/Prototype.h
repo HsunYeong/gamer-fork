@@ -208,7 +208,7 @@ void Flu_DerivedField_Mach( real Out[], const real FluIn[], const real MagIn[], 
                             const int NCellInX, const int NCellInY, const int NCellInZ,
                             const int NGhost, const double dh );
 #endif
-void Flu_DepleteMass( real fluid[], const real Emag, const real FracLeft, const int lv );
+real Flu_DepleteMass( real fluid[], const real Emag, const real TargetDens, const real MinDens, const real MinFrac, const int lv );
 
 
 // GAMER

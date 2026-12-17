@@ -185,13 +185,10 @@ int Flu_ResetByUser_Func_ClusterMerger( real fluid[], const double Emag, const d
       if ( r2 <= SQR(R_dep) )
       {
          const real dens_old = fluid[DENS];
-         fluid[DENS] -= (real)D_dep[c];
+         const real dens_new = dens_old - (real)D_dep[c];
 
-         if ( fluid[DENS] < MIN_DENS )  fluid[DENS] = MIN_DENS;
+         const real DepRatio = Flu_DepleteMass( fluid, Emag, dens_new, (real)MIN_DENS, (real)0.0, lv );
 
-         const real DepRatio = fluid[DENS] / dens_old;
-
-         Flu_DepleteMass( fluid, Emag, DepRatio, lv );
       } // if ( r2[c] <= SQR(R_dep) )
    } // for (int c=0; c<Merger_Coll_NumBHs; c++)
 
@@ -676,7 +673,8 @@ void Flu_ResetByUser_API_ClusterMerger( const int lv, const int FluSg, const int
 
 //             floor and normalize passive scalars
 #              if ( NCOMP_PASSIVE > 0 )
-               for (int v=NCOMP_FLUID; v<NCOMP_TOTAL; v++)   fluid[v] = FMAX( fluid[v], TINY_NUMBER );
+               for (int v=NCOMP_FLUID; v<NCOMP_TOTAL; v++)
+                  if ( PassiveFloorMask & BIDX(v) ) fluid[v] = FMAX( fluid[v], TINY_NUMBER );
 
                if ( OPT__NORMALIZE_PASSIVE )
                   Hydro_NormalizePassive( fluid[DENS], fluid+NCOMP_FLUID, PassiveNorm_NVar, PassiveNorm_VarIdx );

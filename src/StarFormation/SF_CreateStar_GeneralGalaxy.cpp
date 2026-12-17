@@ -352,12 +352,13 @@ void SF_CreateStar_GeneralGalaxy( const int lv, const real TimeNew, const real d
          const real Emag = NULL_REAL;
 #        endif
 
-         real fluid_update[NCOMP_TOTAL]
+         real fluid_update[NCOMP_TOTAL];
 
          for (int v=0; v<NCOMP_TOTAL; v++)
             fluid_update[v] = fluid[v][k][j][i];
 
-         Flu_DepleteMass( fluid_update, Emag, GasMFracLeft, lv );
+         const real DensNew = fluid_update[DENS]*GasMFracLeft;
+         Flu_DepleteMass( fluid_update, Emag, DensNew, (real)MIN_DENS, (real)0.0, lv );
 
          for (int v=0; v<NCOMP_TOTAL; v++)
             fluid[v][k][j][i] = fluid_update[v];
