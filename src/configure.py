@@ -716,6 +716,13 @@ def load_arguments( sys_setting : SystemSetting ):
                          help="Enable cosmic-ray diffusion. Must enable <--mhd> and <--cosmic_ray>.\n"
                        )
 
+    parser.add_argument( "--cr_cooling", type=str2bool, metavar="BOOLEAN", gamer_name="CR_COOLING",
+                         default=False,
+                         constraint={ True:{"grackle":True} },
+                         help="Enable cosmic-ray cooling. Must enable <--grackle>.\n"
+                       )
+
+
     # B. miscellaneous options
     parser.add_argument( "--nlevel", type=int, metavar="INTEGER", gamer_name="NLEVEL",
                          default=10,
@@ -1117,6 +1124,12 @@ def validation( paths, depends, constraints, **kwargs ):
     if kwargs["rng"] != "RNG_CPP11" and sys.platform == "darwin":
         LOGGER.error("<--rng=RNG_CPP11> is required for macOS.")
         success = False
+
+    if kwargs["cr_cooling"]:
+        if not kwargs["cosmic_ray"]:
+            LOGGER.error("<--cr_cooling> requires <--cosmic_ray>.")
+            success = False
+
 
     # C. parallelization and flags
     if kwargs["gpu"]:

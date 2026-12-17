@@ -9,6 +9,9 @@ void Src_Init_Deleptonization();
 #ifdef EXACT_COOLING
 void Src_Init_ExactCooling();
 #endif
+#ifdef CR_COOLING
+void Src_Init_CRCooling();
+#endif
 
 // this function pointer can be set by a test problem initializer for a user-specified source term
 void (*Src_Init_User_Ptr)() = NULL;
@@ -39,6 +42,9 @@ void Src_Init()
 #  if ( MODEL == HYDRO )
    SrcTerms.Any |= SrcTerms.Deleptonization;
    SrcTerms.Any |= SrcTerms.ExactCooling;
+#  ifdef COSMIC_RAY
+   SrcTerms.Any |= SrcTerms.CRCooling;
+#  endif
 #  endif
    SrcTerms.Any |= SrcTerms.User;
 
@@ -123,7 +129,22 @@ void Src_Init()
    }
 #  endif // #ifdef EXACT_COOLING
 
-// (3) user-specified source term
+// (3) cosmic ray cooling
+#  ifdef CR_COOLING
+   if ( SrcTerms.CRCooling )
+   {
+      Src_Init_CRCooling();
+
+//    check if the source-term function is set properly
+      if ( SrcTerms.CRCool_FuncPtr == NULL )   Aux_Error( ERROR_INFO, "SrcTerms.CRCool_FuncPtr == NULL !!\n" );
+      if ( SrcTerms.CRCool_CPUPtr  == NULL )   Aux_Error( ERROR_INFO, "SrcTerms.CRCool_CPUPtr  == NULL !!\n" );
+#     ifdef GPU
+      if ( SrcTerms.CRCool_GPUPtr  == NULL )   Aux_Error( ERROR_INFO, "SrcTerms.CRCool_GPUPtr  == NULL !!\n" );
+#     endif
+   }
+#  endif // #ifdef CR_COOLING
+
+// (4) user-specified source term
    if ( SrcTerms.User )
    {
       if ( Src_Init_User_Ptr == NULL )       Aux_Error( ERROR_INFO, "Src_Init_User_Ptr == NULL !!\n" );

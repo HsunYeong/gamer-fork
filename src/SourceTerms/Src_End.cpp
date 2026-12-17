@@ -9,6 +9,9 @@ void Src_End_Deleptonization();
 #ifdef EXACT_COOLING
 void Src_End_ExactCooling();
 #endif
+#ifdef CR_COOLING
+void Src_End_CRCooling();
+#endif
 
 // this function pointer can be set by a test problem initializer for a non-built-in source term
 void (*Src_End_User_Ptr)() = NULL;
@@ -42,6 +45,12 @@ void Src_End()
    if ( SrcTerms.ExactCooling )
       Src_End_ExactCooling();
 #  endif
+
+#  ifdef CR_COOLING
+   if ( SrcTerms.CRCooling )
+      Src_End_CRCooling();
+#  endif
+
 
 // users may not define Src_End_User_Ptr
    if ( SrcTerms.User  &&  Src_End_User_Ptr )

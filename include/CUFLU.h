@@ -621,6 +621,12 @@ using complex_type = typename FFT::value_type;
 //=========================================================================================
 #     define SRC_BLOCK_SIZE         512
 
+// use shuffle reduction in the KEPLER and later GPUs
+#  if ( GPU_ARCH == KEPLER  ||  GPU_ARCH == MAXWELL  ||  GPU_ARCH == PASCAL        ||  GPU_ARCH == VOLTA  ||  \
+        GPU_ARCH == TURING  ||  GPU_ARCH == AMPERE   ||  GPU_ARCH == ADA_LOVELACE  ||  GPU_ARCH == HOPPER ||  \
+        GPU_ARCH == BLACKWELL )
+#     define SRC_USE_SHUFFLE
+#  endif
 
 
 // warp size (which must be the same as the CUDA predefined constant "warpSize")

@@ -2033,6 +2033,30 @@ void Aux_Check_Parameter()
 #endif // ifdef CR_DIFFUSION
 
 
+// cosmic-ray cooling
+// =======================================================================================
+#ifdef CR_COOLING
+
+// errors
+// ------------------------------
+#  ifndef COSMIC_RAY
+#     error : ERROR : must enable COSMIC_RAY !!
+#  endif
+
+#  ifndef SUPPORT_GRACKLE
+#     error : ERROR : must enable SUPPORT_GRACKLE !!
+#  endif
+
+// warning
+// ------------------------------
+   if ( MPI_Rank == 0 ) {
+      if ( DT__CR_COOLING < 0.0  ||  DT__CR_COOLING > 1.0 )
+         Aux_Message( stderr, "WARNING : DT__CR_COOLING (%14.7e) is not within the normal range [0...1] !!\n", DT__CR_COOLING );
+   } // if ( MPI_Rank == 0 )
+
+#endif // ifdef CR_COOLING
+
+
    if ( MPI_Rank == 0 )    Aux_Message( stdout, "Aux_Check_Parameter ... done\n" );
 
 } // FUNCTION : Aux_Check_Parameter

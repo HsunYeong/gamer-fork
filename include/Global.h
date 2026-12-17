@@ -374,6 +374,10 @@ extern double     Src_Dlep_AuxArray_Flt[SRC_NAUX_DLEP];
 extern int        Src_Dlep_AuxArray_Int[SRC_NAUX_DLEP];
 extern double     Src_EC_AuxArray_Flt[SRC_NAUX_EC];
 extern int        Src_EC_AuxArray_Int[SRC_NAUX_EC];
+#ifdef CR_COOLING
+extern double     Src_CRCool_AuxArray_Flt[SRC_NAUX_CR];
+extern int        Src_CRCool_AuxArray_Int[SRC_NAUX_CR];
+#endif
 #endif
 extern double     Src_User_AuxArray_Flt[SRC_NAUX_USER];
 extern int        Src_User_AuxArray_Int[SRC_NAUX_USER];
@@ -430,6 +434,18 @@ extern double CR_DIFF_PARA;
 extern double CR_DIFF_PERP;
 extern double DT__CR_DIFFUSION;
 extern double CR_DIFF_MIN_B;
+#endif
+
+// CR cooling source term
+#ifdef CR_COOLING
+extern double DT__CR_COOLING;
+extern double SRC_CR_COULOMB_LOSS;
+extern double SRC_CR_HADRONIC_LOSS;
+extern real  *h_MMW_Table_mu;
+extern real  *h_MMW_Table_nH;
+extern real  *h_MMW_Table_z;
+extern real  *h_MMW_Table_Temp;
+extern double h_Src_CRCool_EngyDiff[2];
 #endif
 
 
@@ -506,7 +522,7 @@ extern real       (*h_Flu_Array_S_Out[2])[FLU_NOUT_S][ CUBE(PS1)               ]
 #ifdef MHD
 extern real       (*h_Mag_Array_S_In [2])[NCOMP_MAG ][ SRC_NXT_P1*SQR(SRC_NXT) ];
 #endif
-extern double     (*h_Corner_Array_S[2])[3];
+extern double     (*h_Corner_Array_S[2])[4];
 #if ( MODEL == HYDRO )
 extern real       (*h_SrcDlepProf_Data)[SRC_DLEP_PROF_NBINMAX];
 extern real        *h_SrcDlepProf_Radius;

@@ -498,6 +498,9 @@ struct InputPara_t
 #  ifdef SUPPORT_GRACKLE
    double Dt__GrackleCooling;
 #  endif
+#  ifdef CR_COOLING
+   double Dt__CRCooling;
+#  endif
 #  ifdef COMOVING
    double Dt__MaxDeltaA;
 #  endif
@@ -710,10 +713,19 @@ struct InputPara_t
    int    Src_User;
    int    Src_GPU_NPGroup;
    int    Src_ExactCooling;
+#  ifdef COSMIC_RAY
+   int    Src_CRCooling;
+#  endif
 #  ifdef EXACT_COOLING
    int    Src_EC_TEF_N;
    double Src_EC_dtCoef;
 #  endif
+#  ifdef CR_COOLING
+   double Src_CRCool_CoulombLoss;
+   double Src_CRCool_HadronicLoss;
+   int    Src_Record_CRCooling;
+#  endif
+
 
 // Grackle
 #  ifdef SUPPORT_GRACKLE

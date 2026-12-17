@@ -59,6 +59,13 @@ void End_MemFree_Fluid()
 #     endif
    } // for (int t=0; t<2; t++)
 
+#  ifdef CR_COOLING
+   delete [] h_MMW_Table_mu;    h_MMW_Table_mu   = NULL;
+   delete [] h_MMW_Table_nH;    h_MMW_Table_nH   = NULL;
+   delete [] h_MMW_Table_z;     h_MMW_Table_z    = NULL;
+   delete [] h_MMW_Table_Temp;  h_MMW_Table_Temp = NULL;
+#  endif
+
 #  if ( FLU_SCHEME == MHM  ||  FLU_SCHEME == MHM_RP  ||  FLU_SCHEME == CTU )
    delete [] h_FC_Var;          h_FC_Var         = NULL;
    delete [] h_FC_Flux;         h_FC_Flux        = NULL;

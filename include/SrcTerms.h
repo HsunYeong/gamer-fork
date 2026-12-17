@@ -51,6 +51,9 @@ struct SrcTerms_t
    bool   Any;
    bool   Deleptonization;
    bool   ExactCooling;
+#  ifdef COSMIC_RAY
+   bool   CRCooling;
+#  endif
    bool   User;
 
    double BoxCenter[3];
@@ -96,6 +99,25 @@ struct SrcTerms_t
    double    EC_dtCoef;
    bool      EC_TCoolInit[NLEVEL];
 #  endif
+
+// cosmic ray cooling
+#  ifdef CR_COOLING
+   SrcFunc_t CRCool_FuncPtr;
+   SrcFunc_t CRCool_CPUPtr;
+#  ifdef GPU
+   SrcFunc_t CRCool_GPUPtr;
+#  endif
+   double   *CRCool_AuxArrayDevPtr_Flt;
+   int      *CRCool_AuxArrayDevPtr_Int;
+   double    CRCool_CoulombLoss;
+   double    CRCool_HadronicLoss;
+   double   *CRCool_EngyDiff;
+   bool      CRCool_RecordEngy;
+   int       CRCool_MMW_Table_Rank;
+   int       CRCool_MMW_Table_Dim[3];
+   real     *CRCool_MMW_Table_DevPtr[4];  // [mu, nH, z, Temp]
+#  endif
+
 
 // user-specified source term
    SrcFunc_t User_FuncPtr;

@@ -978,6 +978,12 @@
 #else
 #  define SRC_NAUX_EC            0
 #endif
+#ifdef CR_COOLING
+#  define SRC_NAUX_CR            10    // SrcTerms.EC_AuxArray_Flt/Int[]
+#else
+#  define SRC_NAUX_CR            0
+#endif
+
 #  define SRC_NAUX_USER          10    // SrcTerms.User_AuxArray_Flt/Int[]
 
 
@@ -1227,6 +1233,7 @@
 #  define   SIN( a )         sin( a )
 #  define   COS( a )         cos( a )
 #  define   LOG( a )         log( a )
+#  define LOG10( a )       log10( a )
 #  define   EXP( a )         exp( a )
 #  define  ATAN( a )        atan( a )
 #  define FLOOR( a )       floor( a )
@@ -1242,6 +1249,7 @@
 #  define   SIN( a )         sinf( a )
 #  define   COS( a )         cosf( a )
 #  define   LOG( a )         logf( a )
+#  define LOG10( a )       log10f( a )
 #  define   EXP( a )         expf( a )
 #  define  ATAN( a )        atanf( a )
 #  define FLOOR( a )       floorf( a )

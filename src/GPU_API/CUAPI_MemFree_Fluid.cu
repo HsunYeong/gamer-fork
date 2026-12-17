@@ -26,7 +26,7 @@ extern real *d_dt_Array_T;
 extern real (*d_Flu_Array_T)[FLU_NIN_T][ CUBE(PS1) ];
 extern real (*d_Flu_Array_S_In )[FLU_NIN_S ][ CUBE(SRC_NXT) ];
 extern real (*d_Flu_Array_S_Out)[FLU_NOUT_S][ CUBE(PS1)     ];
-extern double (*d_Corner_Array_S)[3];
+extern double (*d_Corner_Array_S)[4];
 #if ( FLU_SCHEME == MHM  ||  FLU_SCHEME == MHM_RP  ||  FLU_SCHEME == CTU )
 extern real (*d_PriVar)      [NCOMP_LR            ][ CUBE(FLU_NXT)     ];
 extern real (*d_Slope_PPM)[3][NCOMP_LR            ][ CUBE(N_SLOPE_PPM) ];
@@ -37,6 +37,13 @@ extern real (*d_FC_Mag_Half)[NCOMP_MAG][ FLU_NXT_P1*SQR(FLU_NXT) ];
 extern real (*d_EC_Ele     )[NCOMP_MAG][ CUBE(N_EC_ELE)          ];
 #endif
 #endif // FLU_SCHEME
+#ifdef CR_COOLING
+extern real *d_MMW_Table_mu;
+extern real *d_MMW_Table_nH;
+extern real *d_MMW_Table_z;
+extern real *d_MMW_Table_Temp;
+extern double *d_Src_CRCool_EngyDiff;
+#endif
 
 #if ( MODEL == ELBDM )
 extern bool (*d_IsCompletelyRefined);
@@ -102,6 +109,14 @@ void CUAPI_MemFree_Fluid( const int GPU_NStream )
 #  endif
 #  endif // FLU_SCHEME
 
+#  ifdef CR_COOLING
+   if ( d_MMW_Table_mu        != NULL ) {  CUDA_CHECK_ERROR(  cudaFree( d_MMW_Table_mu        )  );  d_MMW_Table_mu        = NULL; }
+   if ( d_MMW_Table_nH        != NULL ) {  CUDA_CHECK_ERROR(  cudaFree( d_MMW_Table_nH        )  );  d_MMW_Table_nH        = NULL; }
+   if ( d_MMW_Table_z         != NULL ) {  CUDA_CHECK_ERROR(  cudaFree( d_MMW_Table_z         )  );  d_MMW_Table_z         = NULL; }
+   if ( d_MMW_Table_Temp      != NULL ) {  CUDA_CHECK_ERROR(  cudaFree( d_MMW_Table_Temp      )  );  d_MMW_Table_Temp      = NULL; }
+   if ( d_Src_CRCool_EngyDiff != NULL ) {  CUDA_CHECK_ERROR(  cudaFree( d_Src_CRCool_EngyDiff )  );  d_Src_CRCool_EngyDiff = NULL; }
+#  endif
+
 #  if ( MODEL == ELBDM )
    if ( d_IsCompletelyRefined != NULL ) {  CUDA_CHECK_ERROR (  cudaFree( d_IsCompletelyRefined)  );  d_IsCompletelyRefined = NULL; }
 #  endif
@@ -153,6 +168,13 @@ void CUAPI_MemFree_Fluid( const int GPU_NStream )
       if ( h_HasWaveCounterpart [t] != NULL ) {  CUDA_CHECK_ERROR(  cudaFreeHost( h_HasWaveCounterpart [t] )  ); h_HasWaveCounterpart  [t] = NULL; }
 #     endif
    } // for (int t=0; t<2; t++)
+
+#  ifdef CR_COOLING
+   if ( h_MMW_Table_mu   != NULL ) {  CUDA_CHECK_ERROR(  cudaFreeHost ( h_MMW_Table_mu   )  );  h_MMW_Table_mu   = NULL; }
+   if ( h_MMW_Table_nH   != NULL ) {  CUDA_CHECK_ERROR(  cudaFreeHost ( h_MMW_Table_nH   )  );  h_MMW_Table_nH   = NULL; }
+   if ( h_MMW_Table_z    != NULL ) {  CUDA_CHECK_ERROR(  cudaFreeHost ( h_MMW_Table_z    )  );  h_MMW_Table_z    = NULL; }
+   if ( h_MMW_Table_Temp != NULL ) {  CUDA_CHECK_ERROR(  cudaFreeHost ( h_MMW_Table_Temp )  );  h_MMW_Table_Temp = NULL; }
+#  endif
 
 #  if ( GRAMFE_SCHEME == GRAMFE_MATMUL )
    if ( h_GramFE_TimeEvo != NULL ) {  CUDA_CHECK_ERROR(  cudaFreeHost ( h_GramFE_TimeEvo )  );  h_GramFE_TimeEvo = NULL; }

@@ -32,7 +32,7 @@ extern real *d_dt_Array_T;
 extern real (*d_Flu_Array_T)[FLU_NIN_T][ CUBE(PS1) ];
 extern real (*d_Flu_Array_S_In )[FLU_NIN_S ][ CUBE(SRC_NXT) ];
 extern real (*d_Flu_Array_S_Out)[FLU_NOUT_S][ CUBE(PS1)     ];
-extern double (*d_Corner_Array_S)[3];
+extern double (*d_Corner_Array_S)[4];
 #if ( FLU_SCHEME == MHM  ||  FLU_SCHEME == MHM_RP  ||  FLU_SCHEME == CTU )
 extern real (*d_PriVar)      [NCOMP_LR            ][ CUBE(FLU_NXT)     ];
 extern real (*d_Slope_PPM)[3][NCOMP_LR            ][ CUBE(N_SLOPE_PPM) ];
@@ -43,6 +43,13 @@ extern real (*d_FC_Mag_Half)[NCOMP_MAG][ FLU_NXT_P1*SQR(FLU_NXT) ];
 extern real (*d_EC_Ele     )[NCOMP_MAG][ CUBE(N_EC_ELE)          ];
 #endif
 #endif // FLU_SCHEME
+#ifdef CR_COOLING
+extern real *d_MMW_Table_mu;
+extern real *d_MMW_Table_nH;
+extern real *d_MMW_Table_z;
+extern real *d_MMW_Table_Temp;
+extern double *d_Src_CRCool_EngyDiff;
+#endif
 
 #if ( MODEL == ELBDM )
 extern bool (*d_IsCompletelyRefined);
@@ -109,11 +116,18 @@ int CUAPI_MemAllocate_Fluid( const int Flu_NPG, const int Pot_NPG, const int Src
    const long Flu_MemSize_T         = sizeof(real  )*Flu_NP*FLU_NIN_T *CUBE(PS1);
    const long Flu_MemSize_S_In      = sizeof(real  )*Src_NP*FLU_NIN_S *CUBE(SRC_NXT);
    const long Flu_MemSize_S_Out     = sizeof(real  )*Src_NP*FLU_NOUT_S*CUBE(PS1);
-   const long Corner_MemSize_S      = sizeof(double)*Src_NP*3;
+   const long Corner_MemSize_S      = sizeof(double)*Src_NP*4;
 #  ifdef EXACT_COOLING
    const long EC_TEF_lambda_MemSize = sizeof(double)*SrcTerms.EC_TEF_N;
    const long EC_TEF_alpha_MemSize  = sizeof(double)*SrcTerms.EC_TEF_N;
    const long EC_TEFc_MemSize       = sizeof(double)*SrcTerms.EC_TEF_N;
+#  endif
+#  ifdef CR_COOLING
+   const int *MMW_Dim = SrcTerms.CRCool_MMW_Table_Dim;
+   const long MMW_MemSize_mu        = sizeof(real  )*(long)MMW_Dim[0]*MMW_Dim[1]*MMW_Dim[2];
+   const long MMW_MemSize_nH        = sizeof(real  )*MMW_Dim[0];
+   const long MMW_MemSize_z         = sizeof(real  )*MMW_Dim[1];
+   const long MMW_MemSize_Temp      = sizeof(real  )*MMW_Dim[2];
 #  endif
 
 // the size of the global memory arrays in different models
@@ -213,6 +227,17 @@ int CUAPI_MemAllocate_Fluid( const int Flu_NPG, const int Pot_NPG, const int Src
       TotalSize += EC_TEF_lambda_MemSize + EC_TEF_alpha_MemSize + EC_TEFc_MemSize;
 #  endif
 
+#  ifdef CR_COOLING
+   if ( SrcTerms.CRCooling )
+   {
+      TotalSize += 2*sizeof(double);
+      TotalSize += MMW_MemSize_mu;
+      TotalSize += MMW_MemSize_nH;
+      TotalSize += MMW_MemSize_z;
+      TotalSize += MMW_MemSize_Temp;
+   }
+#  endif
+
    if ( MPI_Rank == 0 )
       Aux_Message( stdout, "NOTE : total memory requirement in GPU fluid solver = %ld MB\n", TotalSize/(1<<20) );
 
@@ -273,6 +298,24 @@ int CUAPI_MemAllocate_Fluid( const int Flu_NPG, const int Pot_NPG, const int Src
    CUDA_CHECK_MALLOC(  cudaMalloc( (void**) &d_Corner_Array_S,       Corner_MemSize_S     )  );
    }
 
+#  ifdef CR_COOLING
+   if ( SrcTerms.CRCooling ) {
+   CUDA_CHECK_MALLOC(  cudaMalloc( (void**) &d_Src_CRCool_EngyDiff, 2*sizeof(double) )  );
+   CUDA_CHECK_ERROR(   cudaMemset( d_Src_CRCool_EngyDiff, 0, 2*sizeof(double) )  );
+   SrcTerms.CRCool_EngyDiff = d_Src_CRCool_EngyDiff;
+
+   if ( GRACKLE_PRIMORDIAL == GRACKLE_PRI_CHE_CLOUDY ) {
+   CUDA_CHECK_MALLOC(  cudaMalloc( (void**) &d_MMW_Table_mu,         MMW_MemSize_mu       )  );
+   CUDA_CHECK_MALLOC(  cudaMalloc( (void**) &d_MMW_Table_nH,         MMW_MemSize_nH       )  );
+   CUDA_CHECK_MALLOC(  cudaMalloc( (void**) &d_MMW_Table_z,          MMW_MemSize_z        )  );
+   CUDA_CHECK_MALLOC(  cudaMalloc( (void**) &d_MMW_Table_Temp,       MMW_MemSize_Temp     )  );
+
+   SrcTerms.CRCool_MMW_Table_DevPtr[0] = d_MMW_Table_mu;
+   SrcTerms.CRCool_MMW_Table_DevPtr[1] = d_MMW_Table_nH;
+   SrcTerms.CRCool_MMW_Table_DevPtr[2] = d_MMW_Table_z;
+   SrcTerms.CRCool_MMW_Table_DevPtr[3] = d_MMW_Table_Temp;
+   }}
+#  endif
 
 #  if ( MODEL == ELBDM )
    CUDA_CHECK_MALLOC(  cudaMalloc( (void**) &d_IsCompletelyRefined,  Flu_MemSize_IsCompletelyRefined )  );
@@ -342,6 +385,15 @@ int CUAPI_MemAllocate_Fluid( const int Flu_NPG, const int Pot_NPG, const int Src
       CUDA_CHECK_MALLOC(  cudaMallocHost( (void**) &h_HasWaveCounterpart [t],  Flu_MemSize_HasWaveCounterpart   )  );
 #     endif
    } // for (int t=0; t<2; t++)
+
+#  ifdef CR_COOLING
+   if ( SrcTerms.CRCooling  &&  GRACKLE_PRIMORDIAL == GRACKLE_PRI_CHE_CLOUDY ) {
+   CUDA_CHECK_MALLOC(  cudaMallocHost( (void**) &h_MMW_Table_mu,    MMW_MemSize_mu         )  );
+   CUDA_CHECK_MALLOC(  cudaMallocHost( (void**) &h_MMW_Table_nH,    MMW_MemSize_nH         )  );
+   CUDA_CHECK_MALLOC(  cudaMallocHost( (void**) &h_MMW_Table_z,     MMW_MemSize_z          )  );
+   CUDA_CHECK_MALLOC(  cudaMallocHost( (void**) &h_MMW_Table_Temp,  MMW_MemSize_Temp       )  );
+   }
+#  endif
 
 #  if ( GRAMFE_SCHEME == GRAMFE_MATMUL )
    CUDA_CHECK_MALLOC(  cudaMallocHost( (void**) &h_GramFE_TimeEvo,  GramFE_TimeEvo_MemSize )  );

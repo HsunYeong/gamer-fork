@@ -358,6 +358,10 @@ int        Src_Dlep_AuxArray_Int[SRC_NAUX_DLEP];
 double     Src_EC_AuxArray_Flt[SRC_NAUX_EC];
 int        Src_EC_AuxArray_Int[SRC_NAUX_EC];
 #endif
+#ifdef CR_COOLING
+double     Src_CRCool_AuxArray_Flt[SRC_NAUX_CR];
+int        Src_CRCool_AuxArray_Int[SRC_NAUX_CR];
+#endif
 double     Src_User_AuxArray_Flt[SRC_NAUX_USER];
 int        Src_User_AuxArray_Int[SRC_NAUX_USER];
 
@@ -403,6 +407,13 @@ double CR_DIFF_PARA;
 double CR_DIFF_PERP;
 double DT__CR_DIFFUSION;
 double CR_DIFF_MIN_B;
+#endif
+
+// CR cooling source term
+#ifdef CR_COOLING
+double DT__CR_COOLING;
+double SRC_CR_COULOMB_LOSS;
+double SRC_CR_HADRONIC_LOSS;
 #endif
 
 
@@ -493,7 +504,7 @@ real   (*h_Flu_Array_S_Out[2])[FLU_NOUT_S][ CUBE(PS1)      ]         = { NULL, N
 #ifdef MHD
 real   (*h_Mag_Array_S_In [2])[NCOMP_MAG][ SRC_NXT_P1*SQR(SRC_NXT) ] = { NULL, NULL };
 #endif
-double (*h_Corner_Array_S[2])[3]                                     = { NULL, NULL };
+double (*h_Corner_Array_S[2])[4]                                     = { NULL, NULL };
 #if ( MODEL == HYDRO )
 real   (*h_SrcDlepProf_Data)[SRC_DLEP_PROF_NBINMAX]                  = NULL;
 real    *h_SrcDlepProf_Radius                                        = NULL;
@@ -503,8 +514,13 @@ double  *h_SrcEC_TEF_lambda                                          = NULL;
 double  *h_SrcEC_TEF_alpha                                           = NULL;
 double  *h_SrcEC_TEFc                                                = NULL;
 #endif
-
-
+#ifdef CR_COOLING
+real    *h_MMW_Table_mu                                              = NULL;
+real    *h_MMW_Table_nH                                              = NULL;
+real    *h_MMW_Table_z                                               = NULL;
+real    *h_MMW_Table_Temp                                            = NULL;
+double   h_Src_CRCool_EngyDiff[2]                                    = { 0.0, 0.0 };
+#endif
 
 // 4. GPU (device) global memory arrays
 // =======================================================================================================
@@ -589,7 +605,7 @@ real   (*d_Flu_Array_S_Out)[FLU_NOUT_S][ CUBE(PS1)      ]            = NULL;
 #ifdef MHD
 real   (*d_Mag_Array_S_In)[NCOMP_MAG  ][ SRC_NXT_P1*SQR(SRC_NXT) ]   = NULL;
 #endif
-double (*d_Corner_Array_S)[3]                                        = NULL;
+double (*d_Corner_Array_S)[4]                                        = NULL;
 #if ( MODEL == HYDRO )
 real   (*d_SrcDlepProf_Data)[SRC_DLEP_PROF_NBINMAX]                  = NULL;
 real    *d_SrcDlepProf_Radius                                        = NULL;
@@ -598,6 +614,13 @@ real    *d_SrcDlepProf_Radius                                        = NULL;
 double  *d_SrcEC_TEF_lambda                                          = NULL;
 double  *d_SrcEC_TEF_alpha                                           = NULL;
 double  *d_SrcEC_TEFc                                                = NULL;
+#endif
+#ifdef CR_COOLING
+real    *d_MMW_Table_mu                                              = NULL;
+real    *d_MMW_Table_nH                                              = NULL;
+real    *d_MMW_Table_z                                               = NULL;
+real    *d_MMW_Table_Temp                                            = NULL;
+double  *d_Src_CRCool_EngyDiff                                       = NULL;
 #endif
 
 #endif // #ifdef GPU
@@ -800,6 +823,11 @@ int main( int argc, char *argv[] )
       if ( ELBDM_RESCALE_MASS_ERROR  &&  Step % ELBDM_RESCALE_MASS_STEPS == 0 )
       TIMING_FUNC(   ELBDM_RescaleMassError(),        Timer_Main[4],   TIMER_ON   );
 #     endif // #if ( MODEL == ELBDM )
+
+#     ifdef CR_COOLING
+      if ( SrcTerms.CRCooling  &&  SrcTerms.CRCool_RecordEngy )
+      TIMING_FUNC(   Src_Aux_Record_CRCooling(),      Timer_Main[4],   TIMER_ON   );
+#     endif
 //    ---------------------------------------------------------------------------------------------------
 
 

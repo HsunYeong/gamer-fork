@@ -1174,6 +1174,12 @@ void Aux_TakeNote()
       fprintf( Note, "SRC_EC_TEF_N                   % d\n",      SrcTerms.EC_TEF_N         );
       fprintf( Note, "SRC_EC_DTCOEF                  % 14.7e\n",  SrcTerms.EC_dtCoef        ); }
 #     endif
+#     ifdef CR_COOLING
+      fprintf( Note, "SRC_CR_COOLING                 % d\n",      SrcTerms.CRCooling           );
+      fprintf( Note, "SRC_CR_COULOMB_LOSS            % 14.7e\n",  SrcTerms.CRCool_CoulombLoss  );
+      fprintf( Note, "SRC_CR_HADRONIC_LOSS           % 14.7e\n",  SrcTerms.CRCool_HadronicLoss );
+      fprintf( Note, "SRC_RECORD_CR_COOLING          % d\n",      SrcTerms.CRCool_RecordEngy   );
+#     endif
       fprintf( Note, "SRC_USER                       % d\n",      SrcTerms.User             );
       fprintf( Note, "SRC_GPU_NPGROUP                % d\n",      SRC_GPU_NPGROUP           );
       fprintf( Note, "***********************************************************************************\n" );
