@@ -53,6 +53,7 @@ extern int        Flu_ParaBuf;                        // number of parallel buff
 extern long       FixUpVar_Flux, FixUpVar_Restrict, PassiveFloorMask;
 extern int        PassiveNorm_NVar, PassiveNorm_VarIdx[NCOMP_PASSIVE];
 extern int        PassiveIntFrac_NVar, PassiveIntFrac_VarIdx[NCOMP_PASSIVE];
+extern int        PassiveDepFrac_NVar, PassiveDepFrac_VarIdx[NCOMP_PASSIVE];
 
 extern int        StrLen_Flt;
 extern char       BlankPlusFormat_Flt[MAX_STRING+1];

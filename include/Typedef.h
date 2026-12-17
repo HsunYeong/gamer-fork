@@ -529,6 +529,11 @@ const IntFracPassive_t
    INTERP_FRAC_NO  = 0,
    INTERP_FRAC_YES = 1;
 
+typedef int DepFracPassive_t;
+const DepFracPassive_t
+   DEPLETE_FRAC_NO  = 0,
+   DEPLETE_FRAC_YES = 1;
+
 
 // field types
 typedef int FieldIdx_t;

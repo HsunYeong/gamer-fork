@@ -208,6 +208,7 @@ void Flu_DerivedField_Mach( real Out[], const real FluIn[], const real MagIn[], 
                             const int NCellInX, const int NCellInY, const int NCellInZ,
                             const int NGhost, const double dh );
 #endif
+void Flu_DepleteMass( real fluid[], const real Emag, const real FracLeft, const int lv );
 
 
 // GAMER
@@ -253,7 +254,8 @@ void Init_ByFile();
 void Init_UniformGrid( const int lv, const bool FindHomePatchForPar );
 void Init_Field();
 FieldIdx_t AddField( const char *InputLabel, const FixUpFlux_t FixUp_Flux, const FixUpRestrict_t FixUp_Restrict,
-                     const FloorPassive_t Floor, const NormPassive_t Norm, const IntFracPassive_t IntFrac );
+                     const FloorPassive_t Floor, const NormPassive_t Norm,
+                     const IntFracPassive_t IntFrac, const DepFracPassive_t DepFrac );
 FieldIdx_t GetFieldIndex( const char *InputLabel, const Check_t Check );
 #ifdef OPENMP
 void Init_OpenMP();

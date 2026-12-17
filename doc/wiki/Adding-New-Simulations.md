@@ -247,7 +247,7 @@ and get the field index. For example,
     void AddNewField_NewProblem()
     {
        if ( NewFieldIdx == Idx_Undefined )
-          NewFieldIdx = AddField( "NewFieldLabel", FIXUP_FLUX_YES, FIXUP_REST_YES, FLOOR_YES, NORMALIZE_YES, INTERP_FRAC_YES );
+          NewFieldIdx = AddField( "NewFieldLabel", FIXUP_FLUX_YES, FIXUP_REST_YES, FLOOR_YES, NORMALIZE_YES, INTERP_FRAC_YES, DEPLETE_FRAC_YES );
     }
     ```
 
@@ -276,6 +276,10 @@ after every update when enabling
 It controls whether the new field will be converted to mass fraction during interpolation
 when enabling
 [[ OPT__INT_FRAC_PASSIVE_LR | [Runtime-Parameters]-Hydro#OPT__INT_FRAC_PASSIVE_LR ]].
+
+    The seventh parameter should be set to either `DEPLETE_FRAC_YES` or `DEPLETE_FRAC_NO`.
+It controls whether the new field will be scaled along with mass density during mass depletion
+in `Flu_DepleteMass()`.
 
     One must also set the function pointer `Init_Field_User_Ptr` in the problem
 initialization function `Init_TestProb_Hydro_NewProblem()`.

@@ -348,65 +348,19 @@ void SF_CreateStar_GeneralGalaxy( const int lv, const real TimeNew, const real d
 //###REVISE: skip non-density fields (e.g., temperature, cooling time, potential)
 #        ifdef MHD
          const real Emag = MHD_GetCellCenteredBEnergyInPatch( lv, PID, i, j, k, amr->MagSg[lv] );
-         fluid[ENGY][k][j][i] -= Emag;
 #        else
          const real Emag = NULL_REAL;
 #        endif
 
-#        ifdef COSMIC_RAY
-         const real E_CR = fluid[CRAY][k][j][i];
-         fluid[ENGY][k][j][i] -= E_CR;
-#        endif
+         real fluid_update[NCOMP_TOTAL]
 
-         for (int v=0; v<NCOMP_FLUID; v++)   fluid[v][k][j][i] *= GasMFracLeft;
+         for (int v=0; v<NCOMP_TOTAL; v++)
+            fluid_update[v] = fluid[v][k][j][i];
 
-//       restore fields should not be scaled
-#        ifdef MHD
-         fluid[ENGY][k][j][i] += Emag;
-#        endif
-#        ifdef COSMIC_RAY
-         fluid[ENGY][k][j][i] += E_CR;
-#        endif
+         Flu_DepleteMass( fluid_update, Emag, GasMFracLeft, lv );
 
-         if ( UseMetal )
-         fluid[Idx_Metal][k][j][i] *= GasMFracLeft;
-
-#        ifdef SUPPORT_GRACKLE
-         if ( GRACKLE_PRIMORDIAL >= GRACKLE_PRI_CHE_NSPE6 ) {
-         fluid[Idx_e    ][k][j][i] *= GasMFracLeft;
-         fluid[Idx_HI   ][k][j][i] *= GasMFracLeft;
-         fluid[Idx_HII  ][k][j][i] *= GasMFracLeft;
-         fluid[Idx_HeI  ][k][j][i] *= GasMFracLeft;
-         fluid[Idx_HeII ][k][j][i] *= GasMFracLeft;
-         fluid[Idx_HeIII][k][j][i] *= GasMFracLeft;
-         }
-
-         if ( GRACKLE_PRIMORDIAL >= GRACKLE_PRI_CHE_NSPE9 ) {
-         fluid[Idx_HM   ][k][j][i] *= GasMFracLeft;
-         fluid[Idx_H2I  ][k][j][i] *= GasMFracLeft;
-         fluid[Idx_H2II ][k][j][i] *= GasMFracLeft;
-         }
-
-         if ( GRACKLE_PRIMORDIAL >= GRACKLE_PRI_CHE_NSPE12 ) {
-         fluid[Idx_DI   ][k][j][i] *= GasMFracLeft;
-         fluid[Idx_DII  ][k][j][i] *= GasMFracLeft;
-         fluid[Idx_HDI  ][k][j][i] *= GasMFracLeft;
-         }
-#        endif
-
-#        ifdef DUAL_ENERGY
-#        if ( EOS != EOS_GAMMA  &&  EOS != EOS_ISOTHERMAL  &&  NCOMP_PASSIVE > 0 )
-         real Passive[NCOMP_PASSIVE];
-         for (int v=0; v<NCOMP_PASSIVE; v++)    Passive[v] = fluid[ NCOMP_FLUID + v ][k][j][i];
-#        else
-         const real *Passive = NULL;
-#        endif
-
-         fluid[DUAL][k][j][i] = Hydro_Con2Dual( fluid[DENS][k][j][i], fluid[MOMX][k][j][i], fluid[MOMY][k][j][i],
-                                                fluid[MOMZ][k][j][i], fluid[ENGY][k][j][i], Passive, Emag,
-                                                EoS_DensEint2Pres_CPUPtr, EoS_CREint2CRPres_CPUPtr,
-                                                EoS_AuxArray_Flt, EoS_AuxArray_Int, h_EoS_Table, PassiveFloorMask );
-#        endif // #ifdef DUAL_ENERGY
+         for (int v=0; v<NCOMP_TOTAL; v++)
+            fluid[v][k][j][i] = fluid_update[v];
 
       } // i,j,k
 

@@ -190,10 +190,8 @@ int Flu_ResetByUser_Func_ClusterMerger( real fluid[], const double Emag, const d
          if ( fluid[DENS] < MIN_DENS )  fluid[DENS] = MIN_DENS;
 
          const real DepRatio = fluid[DENS] / dens_old;
-         fluid[MOMX] *= DepRatio;
-         fluid[MOMY] *= DepRatio;
-         fluid[MOMZ] *= DepRatio;
-         fluid[ENGY] *= DepRatio;
+
+         Flu_DepleteMass( fluid, Emag, DepRatio, lv );
       } // if ( r2[c] <= SQR(R_dep) )
    } // for (int c=0; c<Merger_Coll_NumBHs; c++)
 

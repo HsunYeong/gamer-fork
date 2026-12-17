@@ -41,6 +41,7 @@ int                 *UM_IC_RefineRegion = NULL;
 long                 FixUpVar_Flux, FixUpVar_Restrict, PassiveFloorMask;
 int                  PassiveNorm_NVar, PassiveNorm_VarIdx[NCOMP_PASSIVE];
 int                  PassiveIntFrac_NVar, PassiveIntFrac_VarIdx[NCOMP_PASSIVE];
+int                  PassiveDepFrac_NVar, PassiveDepFrac_VarIdx[NCOMP_PASSIVE];
 int                  StrLen_Flt;
 char                 BlankPlusFormat_Flt[MAX_STRING+1];
 
