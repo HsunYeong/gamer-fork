@@ -724,6 +724,7 @@ struct InputPara_t
    int    Src_ExactCooling;
 #  ifdef HAS_CR
    int    Src_CRCooling;
+   int    Src_CRDelayInjection;
 #  endif
 #  ifdef EXACT_COOLING
    int    Src_EC_TEF_N;
@@ -735,7 +736,6 @@ struct InputPara_t
    int    Src_Record_CRCooling;
 #  endif
 #  ifdef CR_DELAY_INJECTION
-   int    Src_CRDelayInjection;
    double Src_CRInj_DelayTime;
 #  endif
 

@@ -2119,9 +2119,6 @@ void Check_InputPara( const char *FileName, const int FormatVersion )
 #  ifdef SUPPORT_GRACKLE
    LoadField( "Dt__GrackleCooling",      &RS.Dt__GrackleCooling,      SID, TID, NonFatal, &RT.Dt__GrackleCooling,       1, NonFatal );
 #  endif
-#  if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
-   LoadField( "Dt__CRCooling",           &RS.Dt__CRCooling,           SID, TID, NonFatal, &RT.Dt__CRCooling,            1, NonFatal );
-#  endif
 #  ifdef COMOVING
    LoadField( "Dt__MaxDeltaA",           &RS.Dt__MaxDeltaA,           SID, TID, NonFatal, &RT.Dt__MaxDeltaA,            1, NonFatal );
 #  endif
@@ -2336,7 +2333,7 @@ void Check_InputPara( const char *FileName, const int FormatVersion )
 #  ifdef CR_COOLING
    LoadField( "Src_CRCool_CoulombLoss",  &RS.Src_CRCool_CoulombLoss,  SID, TID, NonFatal, &RT.Src_CRCool_CoulombLoss,   1, NonFatal );
    LoadField( "Src_CRCool_HadronicLoss", &RS.Src_CRCool_HadronicLoss, SID, TID, NonFatal, &RT.Src_CRCool_HadronicLoss,  1, NonFatal );
-   LoadField( "Src_CRCool_CoulombLoss",  &RS.Src_CRCool_CoulombLoss,  SID, TID, NonFatal, &RT.Src_CRCool_CoulombLoss,   1, NonFatal );
+   LoadField( "Src_Record_CRCooling",    &RS.Src_Record_CRCooling,    SID, TID, NonFatal, &RT.Src_Record_CRCooling,     1, NonFatal );
 #  endif
 #  ifdef CR_DELAY_INJECTION
    LoadField( "Src_CRInj_DelayTime",     &RS.Src_CRInj_DelayTime,     SID, TID, NonFatal, &RT.Src_CRInj_DelayTime,      1, NonFatal );

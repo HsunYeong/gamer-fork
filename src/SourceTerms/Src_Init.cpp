@@ -12,12 +12,9 @@ void Src_Init_ExactCooling();
 #ifdef CR_COOLING
 void Src_Init_CRCooling();
 #endif
-<<<<<<< HEAD
 #ifdef CR_DELAY_INJECTION
 void Src_Init_CRDelayInjection();
 #endif
-=======
->>>>>>> CRCooling
 
 // this function pointer can be set by a test problem initializer for a user-specified source term
 void (*Src_Init_User_Ptr)() = NULL;
@@ -51,6 +48,7 @@ void Src_Init()
 #  ifdef HAS_CR
    SrcTerms.Any |= SrcTerms.CRCooling;
    SrcTerms.Any |= SrcTerms.CRDelayInjection;
+#  endif
 #  endif
    SrcTerms.Any |= SrcTerms.User;
 
