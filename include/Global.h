@@ -376,7 +376,7 @@ extern double     Src_Dlep_AuxArray_Flt[SRC_NAUX_DLEP];
 extern int        Src_Dlep_AuxArray_Int[SRC_NAUX_DLEP];
 extern double     Src_EC_AuxArray_Flt[SRC_NAUX_EC];
 extern int        Src_EC_AuxArray_Int[SRC_NAUX_EC];
-#if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+#ifdef CR_COOLING
 extern double     Src_CRCool_AuxArray_Flt[SRC_NAUX_CR];
 extern int        Src_CRCool_AuxArray_Int[SRC_NAUX_CR];
 #endif
@@ -470,17 +470,11 @@ extern double CR_CFL;
 // CR cooling source term
 #ifdef CR_COOLING
 extern double DT__CR_COOLING;
-extern double SRC_CR_COULOMB_LOSS;
-extern double SRC_CR_HADRONIC_LOSS;
 extern real  *h_MMW_Table_mu;
 extern real  *h_MMW_Table_nH;
 extern real  *h_MMW_Table_z;
 extern real  *h_MMW_Table_Temp;
 extern double h_Src_CRCool_EngyDiff[2];
-#endif
-
-#ifdef CR_DELAY_INJECTION
-extern double CR_DELAY_INJECTION_TIME;
 #endif
 
 // 3. CPU (host) arrays for transferring data between CPU and GPU

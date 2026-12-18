@@ -51,8 +51,10 @@ struct SrcTerms_t
    bool   Any;
    bool   Deleptonization;
    bool   ExactCooling;
+#  ifdef HAS_CR
    bool   CRCooling;
    bool   CRDelayInjection;
+#  endif
    bool   User;
 
    double BoxCenter[3];

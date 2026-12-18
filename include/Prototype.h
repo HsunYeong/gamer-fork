@@ -889,6 +889,13 @@ void Src_Aux_Record_CRCooling();
 #endif
 
 
+#ifdef CR_COOLING
+void Src_CRCool_Init_MMW_Table();
+void Src_CRCool_Load_MMW_Table();
+void Src_Aux_Record_CRCooling();
+#endif
+
+
 // EoS in hydrodynamics
 #if ( MODEL == HYDRO )
 void EoS_Init();

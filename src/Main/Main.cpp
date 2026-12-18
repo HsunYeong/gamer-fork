@@ -444,12 +444,6 @@ double CR_CFL;
 // CR cooling source term
 #ifdef CR_COOLING
 double DT__CR_COOLING;
-double SRC_CR_COULOMB_LOSS;
-double SRC_CR_HADRONIC_LOSS;
-#endif
-
-#ifdef CR_DELAY_INJECTION
-double SRC_CR_DELAY_TIME;
 #endif
 
 // 3. CPU (host) arrays for transferring data between CPU and GPU

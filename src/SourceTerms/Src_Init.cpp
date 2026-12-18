@@ -12,9 +12,12 @@ void Src_Init_ExactCooling();
 #ifdef CR_COOLING
 void Src_Init_CRCooling();
 #endif
+<<<<<<< HEAD
 #ifdef CR_DELAY_INJECTION
 void Src_Init_CRDelayInjection();
 #endif
+=======
+>>>>>>> CRCooling
 
 // this function pointer can be set by a test problem initializer for a user-specified source term
 void (*Src_Init_User_Ptr)() = NULL;
@@ -45,12 +48,9 @@ void Src_Init()
 #  if ( MODEL == HYDRO )
    SrcTerms.Any |= SrcTerms.Deleptonization;
    SrcTerms.Any |= SrcTerms.ExactCooling;
-#  if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+#  ifdef HAS_CR
    SrcTerms.Any |= SrcTerms.CRCooling;
-#  endif
-#  ifdef CR_DELAY_INJECTION
    SrcTerms.Any |= SrcTerms.CRDelayInjection;
-#  endif
 #  endif
    SrcTerms.Any |= SrcTerms.User;
 
@@ -148,7 +148,7 @@ void Src_Init()
       if ( SrcTerms.CRCool_GPUPtr  == NULL )   Aux_Error( ERROR_INFO, "SrcTerms.CRCool_GPUPtr  == NULL !!\n" );
 #     endif
    }
-#  endif // #if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+#  endif // #ifdef CR_COOLING
 
 // (4) cosmic ray delay injection
 #  ifdef CR_DELAY_INJECTION
@@ -165,7 +165,7 @@ void Src_Init()
    }
 #  endif // #ifdef CR_DELAY_INJECTION
 
-// (4) user-specified source term
+// (5) user-specified source term
    if ( SrcTerms.User )
    {
       if ( Src_Init_User_Ptr == NULL )       Aux_Error( ERROR_INFO, "Src_Init_User_Ptr == NULL !!\n" );

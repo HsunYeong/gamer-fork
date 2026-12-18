@@ -11,7 +11,7 @@ void Src_WorkBeforeMajorFunc_Deleptonization( const int lv, const double TimeNew
 void Src_WorkBeforeMajorFunc_ExactCooling( const int lv, const double TimeNew, const double TimeOld, const double dt,
                                            double AuxArray_Flt[], int AuxArray_Int[] );
 #endif
-#if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+#ifdef CR_COOLING
 void Src_WorkBeforeMajorFunc_CRCooling( const int lv, const double TimeNew, const double TimeOld, const double dt,
                                         double AuxArray_Flt[], int AuxArray_Int[] );
 #endif

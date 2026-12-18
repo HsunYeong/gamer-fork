@@ -249,18 +249,20 @@ void Init_Load_Parameter()
 // source terms
    ReadPara->Add( "SRC_DELEPTONIZATION",        &SrcTerms.Deleptonization,        false,           Useless_bool,  Useless_bool   );
    ReadPara->Add( "SRC_EXACTCOOLING",           &SrcTerms.ExactCooling,           false,           Useless_bool,  Useless_bool   );
+#  ifdef HAS_CR
+   ReadPara->Add( "SRC_CR_COOLING",             &SrcTerms.CRCooling,              false,           Useless_bool,  Useless_bool   );
+   ReadPara->Add( "SRC_CR_DELAY_INJECTION",     &SrcTerms.CRDelayInjection,       false,           Useless_bool,  Useless_bool   );
+#  endif
 #  ifdef EXACT_COOLING
    ReadPara->Add( "SRC_EC_TEF_N",               &SrcTerms.EC_TEF_N,               1501,            1,             NoMax_int      );
    ReadPara->Add( "SRC_EC_DTCOEF",              &SrcTerms.EC_dtCoef,             -1.0,             NoMin_double,  NoMax_double   );
 #  endif
 #  ifdef CR_COOLING
-   ReadPara->Add( "SRC_CR_COOLING",             &SrcTerms.CRCooling,              false,           Useless_bool,  Useless_bool   );
    ReadPara->Add( "SRC_CR_COULOMB_LOSS",        &SrcTerms.CRCool_CoulombLoss,     1.65e-16,        Eps_double,    NoMax_double   );
    ReadPara->Add( "SRC_CR_HADRONIC_LOSS",       &SrcTerms.CRCool_HadronicLoss,    5.86e-16,        Eps_double,    NoMax_double   );
    ReadPara->Add( "SRC_RECORD_CR_COOLING",      &SrcTerms.CRCool_RecordEngy,      true,            Useless_bool,  Useless_bool   );
 #  endif
 #  ifdef CR_DELAY_INJECTION
-   ReadPara->Add( "SRC_CR_DELAY_INJECTION",     &SrcTerms.CRDelayInjection,       false,           Useless_bool,  Useless_bool   );
    ReadPara->Add( "SRC_CR_DELAY_TIME",          &SrcTerms.CRInj_DelayTime,        1.0e-3,          Eps_double,    NoMax_double   );
 #  endif
    ReadPara->Add( "SRC_USER",                   &SrcTerms.User,                   false,           Useless_bool,  Useless_bool   );

@@ -1176,18 +1176,21 @@ void Aux_TakeNote()
       fprintf( Note, "SRC_ANY                        % d\n",      SrcTerms.Any              );
       fprintf( Note, "SRC_DELEPTONIZATION            % d\n",      SrcTerms.Deleptonization  );
       fprintf( Note, "SRC_EXACTCOOLING               % d\n",      SrcTerms.ExactCooling     );
+#     ifdef HAS_CR
+      fprintf( Note, "SRC_CR_COOLING                 % d\n",      SrcTerms.CRCooling        );
+      fprintf( Note, "SRC_CR_DELAY_INJECTION         % d\n",      SrcTerms.CRDelayInjection );
+#     endif
 #     ifdef EXACT_COOLING
       if ( SrcTerms.ExactCooling ) {
       fprintf( Note, "SRC_EC_TEF_N                   % d\n",      SrcTerms.EC_TEF_N         );
       fprintf( Note, "SRC_EC_DTCOEF                  % 14.7e\n",  SrcTerms.EC_dtCoef        ); }
 #     endif
 #     ifdef CR_COOLING
-      fprintf( Note, "SRC_CR_COOLING                 % d\n",      SrcTerms.CRCooling           );
       fprintf( Note, "SRC_CR_COULOMB_LOSS            % 14.7e\n",  SrcTerms.CRCool_CoulombLoss  );
       fprintf( Note, "SRC_CR_HADRONIC_LOSS           % 14.7e\n",  SrcTerms.CRCool_HadronicLoss );
+      fprintf( Note, "SRC_RECORD_CR_COOLING          % d\n",      SrcTerms.CRCool_RecordEngy   );
 #     endif
 #     ifdef CR_DELAY_INJECTION
-      fprintf( Note, "SRC_CR_DELAY_INJECTION         % d\n",      SrcTerms.CRDelayInjection );
       fprintf( Note, "SRC_CR_DELAY_TIME              % 14.7e\n",  SrcTerms.CRInj_DelayTime  );
 #     endif
       fprintf( Note, "SRC_USER                       % d\n",      SrcTerms.User             );
@@ -1287,7 +1290,7 @@ void Aux_TakeNote()
       fprintf( Note, "                              =% 14.7e Msun\n",  FB_RESOLVED_SNEII_EJECT_METAL*UNIT_M/Const_Msun );
       fprintf( Note, "FB_RESOLVED_SNEII_MIN_M_GAS    % 14.7e\n",       FB_RESOLVED_SNEII_MIN_M_GAS                     );
       fprintf( Note, "                              =% 14.7e Msun\n",  FB_RESOLVED_SNEII_MIN_M_GAS*UNIT_M/Const_Msun   );
-#     if ( defined COSMIC_RAY || defined CR_TWOMOMENT )
+#     ifdef HAS_CR
       fprintf( Note, "FB_RESOLVED_SNEII_CRAY_RATIO   % 14.7e\n",       FB_RESOLVED_SNEII_CRAY_RATIO                    );
 #     endif
       fprintf( Note, "FB_RESOLVED_SNEII_RECORD       % d\n",           FB_RESOLVED_SNEII_RECORD                        );

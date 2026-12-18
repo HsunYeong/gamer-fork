@@ -200,6 +200,10 @@
 # endif
 
 // cosmic rays
+# if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
+#  define HAS_CR
+# endif
+
 # ifdef COSMIC_RAY
 #  define NCOMP_PASSIVE_BUILTIN1    1
 # elif defined CR_TWOMOMENT
@@ -1057,8 +1061,10 @@
 #else
 #  define SRC_NAUX_EC            0
 #endif
-#if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
-#  define SRC_NAUX_CR            10    // SrcTerms.User_AuxArray_Flt/Int[]
+#ifdef HAS_CR
+#  define SRC_NAUX_CR            10    // SrcTerms.EC_AuxArray_Flt/Int[]
+#else
+#  define SRC_NAUX_CR            0
 #endif
 #  define SRC_NAUX_USER          10    // SrcTerms.User_AuxArray_Flt/Int[]
 

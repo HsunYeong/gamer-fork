@@ -2108,7 +2108,7 @@ void Aux_Check_Parameter()
 
 // errors
 // ------------------------------
-#  if ( !defined COSMIC_RAY  &&  !defined CR_TWOMOMENT )
+#  ifndef HAS_CR
 #     error : ERROR : must enable COSMIC_RAY or CR_TWOMOMENT !!
 #  endif
 

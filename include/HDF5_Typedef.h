@@ -179,6 +179,7 @@ struct Makefile_t
    int EoS;
    int BarotropicEoS;
    int ExactCooling;
+   int CRCooling;
 
 #  elif ( MODEL == ELBDM )
    int ELBDMScheme;
@@ -721,21 +722,22 @@ struct InputPara_t
    int    Src_User;
    int    Src_GPU_NPGroup;
    int    Src_ExactCooling;
+#  ifdef HAS_CR
+   int    Src_CRCooling;
+#  endif
 #  ifdef EXACT_COOLING
    int    Src_EC_TEF_N;
    double Src_EC_dtCoef;
 #  endif
 #  ifdef CR_COOLING
-   int    Src_CRCooling;
    double Src_CRCool_CoulombLoss;
    double Src_CRCool_HadronicLoss;
+   int    Src_Record_CRCooling;
 #  endif
 #  ifdef CR_DELAY_INJECTION
    int    Src_CRDelayInjection;
    double Src_CRInj_DelayTime;
 #  endif
-
-
 
 // Grackle
 #  ifdef SUPPORT_GRACKLE
@@ -795,7 +797,7 @@ struct InputPara_t
    double FB_ResolvedSNeII_EjectMass;
    double FB_ResolvedSNeII_EjectMetal;
    double FB_ResolvedSNeII_MinMGas;
-#  if ( defined COSMIC_RAY || defined CR_TWOMOMENT )
+#  ifdef HAS_CR
    double FB_ResolvedSNeII_CRayRatio;
 #  endif
    int    FB_ResolvedSNeII_Record;

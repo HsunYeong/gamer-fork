@@ -193,12 +193,13 @@ void CPU_SrcSolver_IterateAllCells(
 #        endif
 
 #        ifdef CR_DELAY_INJECTION
+//       (4) CR delay injection
          if ( SrcTerms.CRDelayInjection )
             SrcTerms.CRInj_FuncPtr( fluid, B, &SrcTerms, dt, dh, x, y, z, TimeNew, TimeOld, MinDens, MinPres, MinEint, PassiveFloor, &EoS,
                                     SrcTerms.CRInj_AuxArrayDevPtr_Flt, SrcTerms.CRInj_AuxArrayDevPtr_Int );
 #        endif
 
-//       (3) user-defined
+//       (5) user-defined
          if ( SrcTerms.User )
             SrcTerms.User_FuncPtr( fluid, B, &SrcTerms, dt, dh, x, y, z, TimeNew, TimeOld, MinDens, MinPres, MinEint, PassiveFloor, &EoS,
                                    SrcTerms.User_AuxArrayDevPtr_Flt, SrcTerms.User_AuxArrayDevPtr_Int );
@@ -212,17 +213,12 @@ void CPU_SrcSolver_IterateAllCells(
       if ( SrcTerms.CRCooling  &&  SrcTerms.CRCool_RecordEngy )
       {
 #        ifdef __CUDACC__
-         const real CRLoss_Block  =
 #        ifdef SRC_USE_SHUFFLE
-         BlockReduction_Shuffle( (real)CRLoss_Patch );
+         const real CRLoss_Block  = BlockReduction_Shuffle( (real)CRLoss_Patch  );
+         const real GasGain_Block = BlockReduction_Shuffle( (real)GasGain_Patch );
 #        else
-         BlockReduction_WarpSync( (real)CRLoss_Patch );
-#        endif
-         const real GasGain_Block =
-#        ifdef SRC_USE_SHUFFLE
-         BlockReduction_Shuffle( (real)GasGain_Patch );
-#        else
-         BlockReduction_WarpSync( (real)GasGain_Patch );
+         const real CRLoss_Block  = BlockReduction_WarpSync( (real)CRLoss_Patch  );
+         const real GasGain_Block = BlockReduction_WarpSync( (real)GasGain_Patch );
 #        endif
 
          if ( threadIdx.x == 0 )

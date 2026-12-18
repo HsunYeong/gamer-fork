@@ -2113,6 +2113,9 @@ void Check_InputPara( const char *FileName, const int FormatVersion )
 #  ifdef CR_DIFFUSION
    LoadField( "Dt__CR_Diffusion",        &RS.Dt__CR_Diffusion,        SID, TID, NonFatal, &RT.Dt__CR_Diffusion,         1, NonFatal );
 #  endif
+#  ifdef CR_COOLING
+   LoadField( "Dt__CRCooling",           &RS.Dt__CRCooling,           SID, TID, NonFatal, &RT.Dt__CRCooling,            1, NonFatal );
+#  endif
 #  ifdef SUPPORT_GRACKLE
    LoadField( "Dt__GrackleCooling",      &RS.Dt__GrackleCooling,      SID, TID, NonFatal, &RT.Dt__GrackleCooling,       1, NonFatal );
 #  endif
@@ -2322,20 +2325,22 @@ void Check_InputPara( const char *FileName, const int FormatVersion )
    LoadField( "Src_User",                &RS.Src_User,                SID, TID, NonFatal, &RT.Src_User,                 1, NonFatal );
    LoadField( "Src_GPU_NPGroup",         &RS.Src_GPU_NPGroup,         SID, TID, NonFatal, &RT.Src_GPU_NPGroup,          1, NonFatal );
    LoadField( "Src_ExactCooling",        &RS.Src_ExactCooling,        SID, TID, NonFatal, &RT.Src_ExactCooling,         1, NonFatal );
+#  ifdef HAS_CR
+   LoadField( "Src_CRCooling",           &RS.Src_CRCooling,           SID, TID, NonFatal, &RT.Src_CRCooling,            1, NonFatal );
+   LoadField( "Src_CRDelayInjection",    &RS.Src_CRDelayInjection,    SID, TID, NonFatal, &RT.Src_CRDelayInjection,     1, NonFatal );
+#  endif
 #  ifdef EXACT_COOLING
    LoadField( "Src_EC_TEF_N",            &RS.Src_EC_TEF_N,            SID, TID, NonFatal, &RT.Src_EC_TEF_N,             1, NonFatal );
    LoadField( "Src_EC_dtCoef",           &RS.Src_EC_dtCoef,           SID, TID, NonFatal, &RT.Src_EC_dtCoef,            1, NonFatal );
 #  endif
-#  if ( defined COSMIC_RAY  ||  defined CR_TWOMOMENT )
-   LoadField( "Src_CRCooling",           &RS.Src_CRCooling,           SID, TID, NonFatal, &RT.Src_CRCooling,            1, NonFatal );
+#  ifdef CR_COOLING
    LoadField( "Src_CRCool_CoulombLoss",  &RS.Src_CRCool_CoulombLoss,  SID, TID, NonFatal, &RT.Src_CRCool_CoulombLoss,   1, NonFatal );
    LoadField( "Src_CRCool_HadronicLoss", &RS.Src_CRCool_HadronicLoss, SID, TID, NonFatal, &RT.Src_CRCool_HadronicLoss,  1, NonFatal );
+   LoadField( "Src_CRCool_CoulombLoss",  &RS.Src_CRCool_CoulombLoss,  SID, TID, NonFatal, &RT.Src_CRCool_CoulombLoss,   1, NonFatal );
 #  endif
 #  ifdef CR_DELAY_INJECTION
-   LoadField( "Src_CRDelayInjection",    &RS.Src_CRDelayInjection,    SID, TID, NonFatal, &RT.Src_CRDelayInjection,     1, NonFatal );
    LoadField( "Src_CRInj_DelayTime",     &RS.Src_CRInj_DelayTime,     SID, TID, NonFatal, &RT.Src_CRInj_DelayTime,      1, NonFatal );
 #  endif
-
 
 // Grackle
 #  ifdef SUPPORT_GRACKLE
@@ -2395,7 +2400,7 @@ void Check_InputPara( const char *FileName, const int FormatVersion )
    LoadField( "FB_ResolvedSNeII_EjectMass",  &RS.FB_ResolvedSNeII_EjectMass,  SID, TID, NonFatal, &RT.FB_ResolvedSNeII_EjectMass,  1, NonFatal );
    LoadField( "FB_ResolvedSNeII_EjectMetal", &RS.FB_ResolvedSNeII_EjectMetal, SID, TID, NonFatal, &RT.FB_ResolvedSNeII_EjectMetal, 1, NonFatal );
    LoadField( "FB_ResolvedSNeII_MinMGas",    &RS.FB_ResolvedSNeII_MinMGas,    SID, TID, NonFatal, &RT.FB_ResolvedSNeII_MinMGas,    1, NonFatal );
-#  if ( defined COSMIC_RAY || defined CR_TWOMOMENT )
+#  ifdef HAS_CR
    LoadField( "FB_ResolvedSNeII_CRayRatio",  &RS.FB_ResolvedSNeII_CRayRatio,  SID, TID, NonFatal, &RT.FB_ResolvedSNeII_CRayRatio,  1, NonFatal );
 #  endif
    LoadField( "FB_ResolvedSNeII_Record",     &RS.FB_ResolvedSNeII_Record,     SID, TID, NonFatal, &RT.FB_ResolvedSNeII_Record,     1, NonFatal );

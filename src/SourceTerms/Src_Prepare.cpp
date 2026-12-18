@@ -24,7 +24,7 @@
 //                PrepTime         : Target physical time to prepare the data
 //                h_Flu_Array_S_In : Host array to store the prepared fluid   data
 //                h_Mag_Array_S_In : Host array to store the prepared B field data
-//                h_Corner_Array_S : Host array to store the prepared corner  data
+//                h_Corner_Array_S : Host array to store the prepared corner  data and leaf patch information
 //                NPG              : Number of patch groups prepared at a time
 //                PID0_List        : List recording the target patch indices with LocalID==0
 //-------------------------------------------------------------------------------------------------------
