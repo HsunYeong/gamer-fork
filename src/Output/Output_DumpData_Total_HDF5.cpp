@@ -2975,7 +2975,7 @@ void FillIn_InputPara( InputPara_t &InputPara, const int NFieldStored, char Fiel
    InputPara.Src_Deleptonization     = SrcTerms.Deleptonization;
    InputPara.Src_User                = SrcTerms.User;
    InputPara.Src_ExactCooling        = SrcTerms.ExactCooling;
-#  ifdef COSMIC_RAY
+#  ifdef HAS_CR
    InputPara.Src_CRCooling           = SrcTerms.CRCooling;
 #  endif
 #  ifdef EXACT_COOLING
