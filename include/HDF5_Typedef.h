@@ -714,7 +714,7 @@ struct InputPara_t
    int    Src_User;
    int    Src_GPU_NPGroup;
    int    Src_ExactCooling;
-#  ifdef COSMIC_RAY
+#  ifdef HAS_CR
    int    Src_CRCooling;
 #  endif
 #  ifdef EXACT_COOLING

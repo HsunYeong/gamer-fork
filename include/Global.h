@@ -439,8 +439,6 @@ extern double CR_DIFF_MIN_B;
 // CR cooling source term
 #ifdef CR_COOLING
 extern double DT__CR_COOLING;
-extern double SRC_CR_COULOMB_LOSS;
-extern double SRC_CR_HADRONIC_LOSS;
 extern real  *h_MMW_Table_mu;
 extern real  *h_MMW_Table_nH;
 extern real  *h_MMW_Table_z;

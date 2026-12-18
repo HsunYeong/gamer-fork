@@ -133,6 +133,7 @@ DT__PARVEL_MAX               -1.0         # dt criterion: maximum allowed dt fro
 DT__PARACC                    0.5         # dt criterion: particle acceleration safety factor (0=off) [0.5] ##STORE_PAR_ACC ONLY##
 DT__GRACKLE_COOLING          -1.0         # dt criterion: factor for Grackle cooling time (<0=off) [-1.0] ##SUPPORT_GRACKLE only##
 DT__CR_DIFFUSION              0.3         # dt criterion: cosmic-ray diffusion CFL factor [0.3] ##CR_DIFFUSION only##
+DT__CR_COOLING                0.1         # dt criterion: cosmic-ray cooling factor [0.1] ##COSMIC_RAY or CR_TWOMOMENT only##
 DT__MAX_DELTA_A               0.01        # dt criterion: maximum variation of the cosmic scale factor [0.01]
 DT__SYNC_PARENT_LV            0.1         # dt criterion: allow dt to adjust by (1.0+DT__SYNC_PARENT) in order to synchronize
                                           #               with the parent level (for OPT__DT_LEVEL==3 only) [0.1]
@@ -214,6 +215,10 @@ SRC_DELEPTONIZATION           0           # deleptonization (for simulations of 
 SRC_EXACTCOOLING              0           # exact cooling scheme from Townsend (2009) [0] ##HYDRO and EXACT_COOLING ONLY##
 SRC_EC_TEF_N                  1501        # exact-cooling: number of points for lambda(T) sampling in LOG [1501]
 SRC_EC_DTCOEF                -1.0         # exact-cooling: safety factor of the cooling time-step (<0=off) [-1.0]
+SRC_CR_COOLING                1           # enable cosmic ray cooling (Coulomb collision and hadronic collision) [0]
+SRC_CR_COULOMB_LOSS           1.65e-16    # coulomb  loss rate coefficient in cm^3s^-1, -> lambda*n*dt is the dimensionless loss rate [1.65e-16]
+SRC_CR_HADRONIC_LOSS          5.86e-16    # hadronic loss rate coefficient in cm^3s^-1, -> lambda*n*dt is the dimensionless loss rate [5.86e-16]
+SRC_RECORD_CR_COOLING         1           # record energy change during cr cooling source term [0]
 SRC_USER                      0           # user-defined source terms -> edit "Src_User.cpp" [0]
 SRC_GPU_NPGROUP              -1           # number of patch groups sent into the CPU/GPU source-term solver (<=0=auto) [-1]
 

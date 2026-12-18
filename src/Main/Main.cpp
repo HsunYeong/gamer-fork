@@ -412,8 +412,6 @@ double CR_DIFF_MIN_B;
 // CR cooling source term
 #ifdef CR_COOLING
 double DT__CR_COOLING;
-double SRC_CR_COULOMB_LOSS;
-double SRC_CR_HADRONIC_LOSS;
 #endif
 
 

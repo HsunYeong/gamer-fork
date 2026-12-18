@@ -4114,7 +4114,7 @@ void GetCompound_InputPara( hid_t &H5_TypeID, const int NFieldStored )
    H5Tinsert( H5_TypeID, "Src_User",                HOFFSET(InputPara_t,Src_User               ), H5T_NATIVE_INT              );
    H5Tinsert( H5_TypeID, "Src_GPU_NPGroup",         HOFFSET(InputPara_t,Src_GPU_NPGroup        ), H5T_NATIVE_INT              );
    H5Tinsert( H5_TypeID, "Src_ExactCooling",        HOFFSET(InputPara_t,Src_ExactCooling       ), H5T_NATIVE_INT              );
-#  ifdef COSMIC_RAY
+#  ifdef HAS_CR
    H5Tinsert( H5_TypeID, "Src_CRCooling",           HOFFSET(InputPara_t,Src_CRCooling          ), H5T_NATIVE_INT              );
 #  endif
 #  ifdef EXACT_COOLING

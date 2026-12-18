@@ -201,6 +201,10 @@
 
 // cosmic rays
 # ifdef COSMIC_RAY
+#  define HAS_CR
+# endif
+
+# ifdef COSMIC_RAY
 #  define NCOMP_PASSIVE_BUILTIN1    1
 # else
 #  define NCOMP_PASSIVE_BUILTIN1    0
@@ -978,7 +982,7 @@
 #else
 #  define SRC_NAUX_EC            0
 #endif
-#ifdef CR_COOLING
+#ifdef HAS_CR
 #  define SRC_NAUX_CR            10    // SrcTerms.EC_AuxArray_Flt/Int[]
 #else
 #  define SRC_NAUX_CR            0

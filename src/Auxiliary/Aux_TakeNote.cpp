@@ -1169,13 +1169,15 @@ void Aux_TakeNote()
       fprintf( Note, "SRC_ANY                        % d\n",      SrcTerms.Any              );
       fprintf( Note, "SRC_DELEPTONIZATION            % d\n",      SrcTerms.Deleptonization  );
       fprintf( Note, "SRC_EXACTCOOLING               % d\n",      SrcTerms.ExactCooling     );
+#     ifdef HAS_CR
+      fprintf( Note, "SRC_CR_COOLING                 % d\n",      SrcTerms.CRCooling           );
+#     endif
 #     ifdef EXACT_COOLING
       if ( SrcTerms.ExactCooling ) {
       fprintf( Note, "SRC_EC_TEF_N                   % d\n",      SrcTerms.EC_TEF_N         );
       fprintf( Note, "SRC_EC_DTCOEF                  % 14.7e\n",  SrcTerms.EC_dtCoef        ); }
 #     endif
 #     ifdef CR_COOLING
-      fprintf( Note, "SRC_CR_COOLING                 % d\n",      SrcTerms.CRCooling           );
       fprintf( Note, "SRC_CR_COULOMB_LOSS            % 14.7e\n",  SrcTerms.CRCool_CoulombLoss  );
       fprintf( Note, "SRC_CR_HADRONIC_LOSS           % 14.7e\n",  SrcTerms.CRCool_HadronicLoss );
       fprintf( Note, "SRC_RECORD_CR_COOLING          % d\n",      SrcTerms.CRCool_RecordEngy   );

@@ -2299,7 +2299,7 @@ void Check_InputPara( const char *FileName, const int FormatVersion )
    LoadField( "Src_User",                &RS.Src_User,                SID, TID, NonFatal, &RT.Src_User,                 1, NonFatal );
    LoadField( "Src_GPU_NPGroup",         &RS.Src_GPU_NPGroup,         SID, TID, NonFatal, &RT.Src_GPU_NPGroup,          1, NonFatal );
    LoadField( "Src_ExactCooling",        &RS.Src_ExactCooling,        SID, TID, NonFatal, &RT.Src_ExactCooling,         1, NonFatal );
-#  ifdef COSMIC_RAY
+#  ifdef HAS_CR
    LoadField( "Src_CRCooling",           &RS.Src_CRCooling,           SID, TID, NonFatal, &RT.Src_CRCooling,            1, NonFatal );
 #  endif
 #  ifdef EXACT_COOLING

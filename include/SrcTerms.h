@@ -51,7 +51,7 @@ struct SrcTerms_t
    bool   Any;
    bool   Deleptonization;
    bool   ExactCooling;
-#  ifdef COSMIC_RAY
+#  ifdef HAS_CR
    bool   CRCooling;
 #  endif
    bool   User;

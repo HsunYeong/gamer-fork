@@ -42,7 +42,7 @@ void Src_Init()
 #  if ( MODEL == HYDRO )
    SrcTerms.Any |= SrcTerms.Deleptonization;
    SrcTerms.Any |= SrcTerms.ExactCooling;
-#  ifdef COSMIC_RAY
+#  ifdef HAS_CR
    SrcTerms.Any |= SrcTerms.CRCooling;
 #  endif
 #  endif

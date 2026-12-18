@@ -2039,7 +2039,7 @@ void Aux_Check_Parameter()
 
 // errors
 // ------------------------------
-#  ifndef COSMIC_RAY
+#  ifndef HAS_CR
 #     error : ERROR : must enable COSMIC_RAY !!
 #  endif
 

@@ -59,6 +59,7 @@ For variables with `Default/Min/Max` labeled as `Depend`, click the parameter na
 
 | Name                                                                                                 |         Default |             Min |             Max | Short description |
 | :---                                                                                                 |            :--- |            :--- |            :--- | :--- |
+| DT__CR_COOLING                                                                                       |          1.0e-1 |             0.0 |            None | dt criterion: cosmic-ray cooling factor [0.1] ##COSMIC_RAY or CR_TWOMOMENT only## |
 | [DT__CR_DIFFUSION](%5BRuntime-Parameters%5D-Timestep#DT__CR_DIFFUSION)                               |          3.0e-1 |             0.0 |            None | dt criterion: cosmic-ray diffusion CFL factor [0.3] ##CR_DIFFUSION only## |
 | [DT__FLUID](%5BRuntime-Parameters%5D-Timestep#DT__FLUID)                                             |            -1.0 |            None |            None | dt criterion: fluid solver CFL factor (<0=auto) [-1.0] |
 | [DT__FLUID_INIT](%5BRuntime-Parameters%5D-Timestep#DT__FLUID_INIT)                                   |            -1.0 |            None |            None | dt criterion: DT__FLUID at the first step (<0=auto) [-1.0] |
@@ -460,11 +461,15 @@ For variables with `Default/Min/Max` labeled as `Depend`, click the parameter na
 | [SPEC_INT_TABLE_PATH](%5BRuntime-Parameters%5D-ELBDM#SPEC_INT_TABLE_PATH)                            |            None |            None |            None | path to tables for spectral interpolation ##ELBDM & SUPPORT_SPECTRAL_INT ONLY## |
 | [SPEC_INT_VORTEX_THRESHOLD](%5BRuntime-Parameters%5D-ELBDM#SPEC_INT_VORTEX_THRESHOLD)                |             0.1 |             0.0 |            None | vortex detection threshold for SPEC_INT_XY_INSTEAD_DEPHA [0.1] ##ELBDM & SUPPORT_SPECTRAL_INT ONLY## |
 | [SPEC_INT_XY_INSTEAD_DEPHA](%5BRuntime-Parameters%5D-ELBDM#SPEC_INT_XY_INSTEAD_DEPHA)                |               1 |            None |            None | interpolate x and y (real and imaginary parts in current implementation) around vortices instead of density and phase for the spectral interpolation, which has the advantage of being well-defined across vortices [1] ##ELBDM & SUPPORT_SPECTRAL_INT ONLY## |
+| SRC_CR_COOLING                                                                                       |               0 |            None |            None | enable cosmic ray cooling (Coulomb collision and hadronic collision) [0] |
+| SRC_CR_COULOMB_LOSS                                                                                  |        1.65e-16 | 2.22507386e-308 |            None | coulomb loss rate coefficient in cm^3s^-1, -> lambda*n*dt is the dimensionless loss rate [1.65e-16] |
+| SRC_CR_HADRONIC_LOSS                                                                                 |        5.86e-16 | 2.22507386e-308 |            None | hadronic loss rate coefficient in cm^3s^-1, -> lambda*n*dt is the dimensionless loss rate [5.86e-16] |
 | [SRC_DELEPTONIZATION](%5BRuntime-Parameters%5D-Source-Terms#SRC_DELEPTONIZATION)                     |               0 |            None |            None | deleptonization (for simulations of stellar core collapse) [0] ##HYDRO ONLY## |
 | SRC_EC_DTCOEF                                                                                        |            -1.0 |            None |            None | exact-cooling: safety factor of the cooling time-step (<0=off) [-1.0] |
 | SRC_EC_TEF_N                                                                                         |            1501 |               1 |            None | exact-cooling: number of points for lambda(T) sampling in LOG [1501] |
 | SRC_EXACTCOOLING                                                                                     |               0 |            None |            None | exact cooling scheme from Townsend (2009) [0] ##HYDRO and EXACT_COOLING ONLY## |
 | [SRC_GPU_NPGROUP](%5BRuntime-Parameters%5D-GPU#SRC_GPU_NPGROUP)                                      |              -1 |            None |            None | number of patch groups sent into the CPU/GPU source-term solver (<=0=auto) [-1] |
+| SRC_RECORD_CR_COOLING                                                                                |               1 |            None |            None | record energy change during cr cooling source term [0] |
 | [SRC_USER](%5BRuntime-Parameters%5D-Source-Terms#SRC_USER)                                           |               0 |            None |            None | user-defined source terms -> edit "Src_User.cpp" [0] |
 
 <a name="T"></a>
