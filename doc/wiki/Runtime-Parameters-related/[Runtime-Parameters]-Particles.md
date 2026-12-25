@@ -15,6 +15,7 @@ Parameters described on this page:
 [PAR_TR_VEL_CORR](#PAR_TR_VEL_CORR), &nbsp;
 [PAR_IMPROVE_ACC](#PAR_IMPROVE_ACC), &nbsp;
 [PAR_PREDICT_POS](#PAR_PREDICT_POS), &nbsp;
+[PAR_DEPOSIT_BH](#PAR_DEPOSIT_BH), &nbsp;
 [PAR_REMOVE_CELL](#PAR_REMOVE_CELL), &nbsp;
 [OPT__FREEZE_PAR](#OPT__FREEZE_PAR), &nbsp;
 [OPT__PAR_INIT_CHECK](#OPT__PAR_INIT_CHECK) &nbsp;
@@ -162,6 +163,12 @@ enabling the compilation option [[--store_pot_ghost | [Installation]-Option-List
     * **Description:**
 Predict particle position during mass assignment to
 synchronize particles and grids.
+    * **Restriction:**
+
+<a name="PAR_DEPOSIT_BH"></a>
+* #### `PAR_DEPOSIT_BH` &ensp; (0=off, 1=on) &ensp; [1]
+    * **Description:**
+Deposit black hole particles onto grids during mass assignment.
     * **Restriction:**
 
 <a name="PAR_REMOVE_CELL"></a>

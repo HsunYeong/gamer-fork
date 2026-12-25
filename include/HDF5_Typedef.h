@@ -461,6 +461,7 @@ struct InputPara_t
    int    Par_IntegTracer;
    int    Par_ImproveAcc;
    int    Par_PredictPos;
+   int    Par_DepositBH;
 #  ifdef GRAVITY
    int    Opt__Output_Par_Pot;
 #  endif

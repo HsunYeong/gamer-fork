@@ -50,6 +50,7 @@ static bool FarAwayParticle( real_par ParPosX, real_par ParPosY, real_par ParPos
 //                EdgeL           : Left edge of Rho[]
 //                dh              : cell size of Rho[]
 //                PredictPos      : true --> predict particle position to TargetTime
+//                DepositBH       : true --> include black hole particles
 //                TargetTime      : Target time for predicting the particle position
 //                InitZero        : True --> initialize Rho[] as zero
 //                Periodic        : True --> apply periodic boundary condition to the target direction
@@ -76,7 +77,7 @@ static bool FarAwayParticle( real_par ParPosX, real_par ParPosY, real_par ParPos
 // Return      :  Rho
 //-------------------------------------------------------------------------------------------------------
 void Par_MassAssignment( const long *ParList, const long NPar, const ParInterp_t IntScheme, real *Rho,
-                         const int RhoSize, const double *EdgeL, const double dh, const bool PredictPos,
+                         const int RhoSize, const double *EdgeL, const double dh, const bool PredictPos, const bool DepositBH,
                          const double TargetTime, const bool InitZero, const bool Periodic[], const int PeriodicSize[3],
                          const bool UnitDens, const bool CheckFarAway, const bool UseInputMassPos, real_par **InputMassPos,
                          long_par **InputType )
@@ -209,17 +210,21 @@ void Par_MassAssignment( const long *ParList, const long NPar, const ParInterp_t
             Idx = p;
 #           endif
 
-//          4.1.0 ignore tracer particles
+//          4.1.0 whether to include black hole particles
+            if ( PType[Idx] == PTYPE_BLACK_HOLE  &&  !DepositBH )
+               continue;
+
+//          4.1.1 ignore tracer particles
 //                --> but still keep massless particles (i.e., with Mass[Idx]==0.0) for the option "UnitDens"
             if ( PType[Idx] == PTYPE_TRACER )
                continue;
 
-//          4.1.1 discard particles far away from the target region
+//          4.1.2 discard particles far away from the target region
             if (  CheckFarAway  &&  FarAwayParticle( Pos[0][Idx], Pos[1][Idx], Pos[2][Idx],
                                                      Periodic, PeriodicSize_Phy, EdgeWithGhostL, EdgeWithGhostR )  )
                continue;
 
-//          4.1.2 calculate the nearest grid index
+//          4.1.3 calculate the nearest grid index
             for (int d=0; d<3; d++)
             {
                idxRho[d] = (int)FLOOR( ( Pos[d][Idx] - EdgeL[d] )*_dh );
@@ -237,7 +242,7 @@ void Par_MassAssignment( const long *ParList, const long NPar, const ParInterp_t
                }
             }
 
-//          4.1.3 assign mass if within Rho[]
+//          4.1.4 assign mass if within Rho[]
 //          check inactive particles (which have negative mass)
 #           ifdef DEBUG_PARTICLE
             if ( Mass[Idx] < (real_par)0.0 )
@@ -269,19 +274,23 @@ void Par_MassAssignment( const long *ParList, const long NPar, const ParInterp_t
             Idx = p;
 #           endif
 
-//          4.2.0 ignore tracer particles
+//          4.2.0 whether to include black hole particles
+            if ( PType[Idx] == PTYPE_BLACK_HOLE  &&  !DepositBH )
+               continue;
+
+//          4.2.1 ignore tracer particles
 //                --> but still keep massless particles (i.e., with Mass[Idx]==0.0) for the option "UnitDens"
             if ( PType[Idx] == PTYPE_TRACER )
                continue;
 
-//          4.2.1 discard particles far away from the target region
+//          4.2.2 discard particles far away from the target region
             if (  CheckFarAway  &&  FarAwayParticle( Pos[0][Idx], Pos[1][Idx], Pos[2][Idx],
                                                      Periodic, PeriodicSize_Phy, EdgeWithGhostL, EdgeWithGhostR )  )
                continue;
 
             for (int d=0; d<3; d++)
             {
-//             4.2.2 calculate the array index of the left and right cells
+//             4.2.3 calculate the array index of the left and right cells
                dr      [d]  = (double)( Pos[d][Idx] - (real_par)EdgeL[d] )*_dh - 0.5;
                idxLR[0][d]  = (int)FLOOR( dr[d] );
                idxLR[1][d]  = idxLR[0][d] + 1;
@@ -302,12 +311,12 @@ void Par_MassAssignment( const long *ParList, const long NPar, const ParInterp_t
                   }
                }
 
-//             4.2.3 get the weighting of the nearby 8 cells
+//             4.2.4 get the weighting of the nearby 8 cells
                Frac[0][d] = 1.0 - dr[d];
                Frac[1][d] =       dr[d];
             } // for (int d=0; d<3; d++)
 
-//          4.2.4 assign mass if within Rho[]
+//          4.2.5 assign mass if within Rho[]
 //          check inactive particles (which have negative mass)
 #           ifdef DEBUG_PARTICLE
             if ( Mass[Idx] < (real_par)0.0 )
@@ -345,19 +354,23 @@ void Par_MassAssignment( const long *ParList, const long NPar, const ParInterp_t
             Idx = p;
 #           endif
 
-//          4.3.0 ignore tracer particles
+//          4.3.0 whether to include black hole particles
+            if ( PType[Idx] == PTYPE_BLACK_HOLE  &&  !DepositBH )
+               continue;
+
+//          4.3.1 ignore tracer particles
 //                --> but still keep massless particles (i.e., with Mass[Idx]==0.0) for the option "UnitDens"
             if ( PType[Idx] == PTYPE_TRACER )
                continue;
 
-//          4.3.1 discard particles far away from the target region
+//          4.3.2 discard particles far away from the target region
             if (  CheckFarAway  &&  FarAwayParticle( Pos[0][Idx], Pos[1][Idx], Pos[2][Idx],
                                                      Periodic, PeriodicSize_Phy, EdgeWithGhostL, EdgeWithGhostR )  )
                continue;
 
             for (int d=0; d<3; d++)
             {
-//             4.3.2 calculate the array index of the left, central, and right cells
+//             4.3.3 calculate the array index of the left, central, and right cells
                dr       [d]  = (double)( Pos[d][Idx] - (real_par)EdgeL[d] )*_dh;
                idxLCR[1][d]  = (int)FLOOR( dr[d] );
                idxLCR[0][d]  = idxLCR[1][d] - 1;
@@ -379,13 +392,13 @@ void Par_MassAssignment( const long *ParList, const long NPar, const ParInterp_t
                   }
                }
 
-//             4.3.3 get the weighting of the nearby 27 cells
+//             4.3.4 get the weighting of the nearby 27 cells
                Frac[0][d] = 0.5*SQR( 1.0 - dr[d] );
                Frac[1][d] = 0.5*( 1.0 + 2.0*dr[d] - 2.0*SQR(dr[d]) );
                Frac[2][d] = 0.5*SQR( dr[d] );
             } // for (int d=0; d<3; d++)
 
-//          4.3.4 assign mass if within Rho[]
+//          4.3.5 assign mass if within Rho[]
 //          check inactive particles (which have negative mass)
 #           ifdef DEBUG_PARTICLE
             if ( Mass[Idx] < (real)0.0 )

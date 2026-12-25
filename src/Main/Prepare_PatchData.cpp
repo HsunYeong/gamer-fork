@@ -2058,7 +2058,7 @@ void Prepare_PatchData( const int lv, const double PrepTime, real *OutputCC, rea
 //                             --> Periodic_Check, CheckFarAway_Yes
                   if ( NPar > 0 )
                   Par_MassAssignment( ParList, NPar, amr->Par->Interp, ArrayDens, PGSize1D_CC, EdgeL, dh,
-                                      (amr->Par->PredictPos && !UseInputMassPos), PrepTime, InitZero_No,
+                                      (amr->Par->PredictPos && !UseInputMassPos), amr->Par->DepositBH, PrepTime, InitZero_No,
                                       Periodic_Check, PeriodicNCell, UnitDens_No, CheckFarAway_Yes,
                                       UseInputMassPos, InputMassPos, InputType );
                } // else if ( SibPID0 == -1 )
@@ -3310,7 +3310,7 @@ void Prepare_PatchData_InitParticleDensityArray( const int lv, const double Prep
 //              --> Periodic_No, CheckFarAway_No
 //          --> must initialize rho_ext[] as zero by InitZero_Yes
             Par_MassAssignment( ParList, NPar, amr->Par->Interp, amr->patch[0][lv][PID]->rho_ext[0][0], RHOEXT_NXT,
-                                EdgeL, dh, (amr->Par->PredictPos && !UseInputMassPos), PrepTime, InitZero_Yes,
+                                EdgeL, dh, (amr->Par->PredictPos && !UseInputMassPos), amr->Par->DepositBH, PrepTime, InitZero_Yes,
                                 Periodic_No, NULL, UnitDens_No, CheckFarAway_No, UseInputMassPos, InputMassPos, InputType );
          } // if ( NPar > 0 )
 

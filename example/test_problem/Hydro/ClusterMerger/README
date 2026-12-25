@@ -22,6 +22,7 @@ Default setup:
     -->[D] = [M]/[L]^3 ~ 6.8e-27 g/cm^3
 
 2. Default resolution ~ 15 kpc (MAX_LEVEL = 3)
+3. PAR_DEPOSIT_BH is disabled so BH mass will not be accounted for gravitaional potential.
 
 
 AGN feedback:

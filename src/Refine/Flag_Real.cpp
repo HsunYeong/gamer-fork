@@ -583,14 +583,14 @@ void Flag_Real( const int lv, const UseLBFunc_t UseLBFunc )
 //                 --> must multiply with the cell volume before checking the particle **mass** refinement criterion
                if ( OPT__FLAG_NPAR_CELL )
                Par_MassAssignment( ParList, NParThisPatch, PAR_INTERP_NGP, ParCount[0][0], PS1,
-                                   amr->patch[0][lv][PID]->EdgeL, amr->dh[lv], PredictPos_No, NULL_REAL,
-                                   InitZero_Yes, Periodic_No, NULL, UnitDens_Yes, CheckFarAway_No,
+                                   amr->patch[0][lv][PID]->EdgeL, amr->dh[lv], PredictPos_No, amr->Par->DepositBH,
+                                   NULL_REAL, InitZero_Yes, Periodic_No, NULL, UnitDens_Yes, CheckFarAway_No,
                                    UseInputMassPos, InputMassPos, InputType );
 
                if ( OPT__FLAG_PAR_MASS_CELL )
                Par_MassAssignment( ParList, NParThisPatch, PAR_INTERP_NGP, ParDens [0][0], PS1,
-                                   amr->patch[0][lv][PID]->EdgeL, amr->dh[lv], PredictPos_No, NULL_REAL,
-                                   InitZero_Yes, Periodic_No, NULL, UnitDens_No,  CheckFarAway_No,
+                                   amr->patch[0][lv][PID]->EdgeL, amr->dh[lv], PredictPos_No, amr->Par->DepositBH,
+                                   NULL_REAL, InitZero_Yes, Periodic_No, NULL, UnitDens_No,  CheckFarAway_No,
                                    UseInputMassPos, InputMassPos, InputType );
             } // if ( OPT__FLAG_NPAR_CELL  ||  OPT__FLAG_PAR_MASS_CELL )
 #           endif // #ifdef PARTICLE

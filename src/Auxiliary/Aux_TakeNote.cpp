@@ -1021,6 +1021,7 @@ void Aux_TakeNote()
       fprintf( Note, "Par->GhostSize                 % d\n",      amr->Par->GhostSize           );
       fprintf( Note, "Par->ImproveAcc                % d\n",      amr->Par->ImproveAcc          );
       fprintf( Note, "Par->PredictPos                % d\n",      amr->Par->PredictPos          );
+      fprintf( Note, "Par->DepositBH                 % d\n",      amr->Par->DepositBH           );
       fprintf( Note, "Par->RemoveCell                % 14.7e\n",  amr->Par->RemoveCell          );
       fprintf( Note, "Par->InterpTracer              % d\n",      amr->Par->InterpTracer        );
       fprintf( Note, "Par->IntegTracer               % d\n",      amr->Par->IntegTracer         );
