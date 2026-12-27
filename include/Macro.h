@@ -338,9 +338,7 @@
 //    CR_E      : CR energy density Ec
 //    CR_F1/2/3 : REDUCED CR energy flux Fc/CR_VMAX (same convention as Athena++'s u_cr(1:3));
 //                multiply by CR_VMAX to get the physical flux
-//    ADV_SIGMA : streaming opacity sigma_adv (parallel to B)
-//    --> ADV_SIGMA is an evolving work array updated by CR_UpdateOpacity(),
-//        not a physical passive scalar
+//    ADV_SIGMA : unused
 #  define CR_E                ( PASSIVE_NEXT_IDX3 )
 #  define CR_F1               ( CR_E - 1          )
 #  define CR_F2               ( CR_F1 - 1         )
@@ -729,7 +727,7 @@
 #     define FLU_GHOST_SIZE         ( 1 + LR_GHOST_SIZE )
 #  elif ( FLU_SCHEME == MHM_RP )
 #    ifdef CR_TWOMOMENT
-//    one extra ghost layer for the outermost ADV_SIGMA in CR_UpdateOpacity()
+//    one extra ghost layer for the central difference in CR_ComputeOpacity()
 #     define FLU_GHOST_SIZE         ( 3 + LR_GHOST_SIZE )
 #    else
 #     define FLU_GHOST_SIZE         ( 2 + LR_GHOST_SIZE )

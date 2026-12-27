@@ -266,7 +266,7 @@ static double CR_Bottleneck_Dens( const double x )
 //                   --> It will be calculated automatically
 //                4. For MHD, do NOT add magnetic energy (i.e., 0.5*B^2) to fluid[ENGY] here
 //                   --> It will be added automatically later
-//                5. ADV_SIGMA is overwritten by CR_UpdateOpacity() before use
+//                5. ADV_SIGMA is unused
 //
 // Parameter   :  fluid    : Fluid field to be initialized
 //                x/y/z    : Physical coordinates
