@@ -231,7 +231,7 @@ static void Hydro_RiemannPredict( const real g_ConVar_In[][ CUBE(FLU_NXT) ],
 //
 //
 // Parameter   :  g_Flu_Array_In     : Array storing the input fluid variables
-//                                     --> Non-const for CR_TWOMOMENT since ADV_* are updated in place
+//                                     --> Non-const for CR_TWOMOMENT since ADV_SIGMA is updated in place
 //                g_Flu_Array_Out    : Array to store the output fluid variables
 //                g_Mag_Array_In     : Array storing the input B field (for MHD only)
 //                g_Mag_Array_Out    : Array to store the output B field (for MHD only)
@@ -473,7 +473,7 @@ void CPU_FluidSolver_MHM(
 #        endif // #ifdef MHD
 
 #        ifdef CR_TWOMOMENT
-//       update ADV_* for the half-step CR fluxes
+//       update ADV_SIGMA for the half-step CR fluxes
 //       --> g_Flu_Array_In[P] is updated in place
          CR_UpdateOpacity( g_Flu_Array_In[P],
                            g_PriVar_1PG+MAG_OFFSET,
@@ -1035,7 +1035,7 @@ void Hydro_RiemannPredict( const real g_ConVar_In[][ CUBE(FLU_NXT) ],
    } // i,j,k
 
 
-// update ADV_* of the half-step solution for the full-step CR fluxes
+// update ADV_SIGMA of the half-step solution for the full-step CR fluxes
 #  ifdef CR_TWOMOMENT
 #  ifdef __CUDACC__
    __syncthreads();
