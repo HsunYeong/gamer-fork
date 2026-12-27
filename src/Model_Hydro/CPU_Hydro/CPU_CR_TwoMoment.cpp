@@ -326,10 +326,12 @@ static real CR_ComputeVdiff( const real sigma_adv,
    vdiff_3 = FABS( vdiff_3 );
 
 // add CR sound speed if CR_VEL_FLX_FLAG is on
-   const real cr_sound = MicroPhy->CR_vel_flx_flag * SQRT( ((real)4.0/(real)9.0) * Ec / rho );
-   vdiff_1 += cr_sound;
-   vdiff_2 += cr_sound;
-   vdiff_3 += cr_sound;
+   if ( MicroPhy->CR_vel_flx_flag ) {
+      const real cr_sound = SQRT( ((real)4.0/(real)9.0) * Ec / rho );
+      vdiff_1 += cr_sound;
+      vdiff_2 += cr_sound;
+      vdiff_3 += cr_sound;
+   }
 
 // return component along flux direction
    if ( fdir == 0 )      return vdiff_1;
@@ -774,16 +776,14 @@ void CR_TwoMomentSource_HalfStep( real OneCell[NCOMP_TOTAL_PLUS_MAG],
       grad_pc[n] *= _dh / vmax;
    }
 
-// 5-2. streaming opacity and velocity (see Note 6)
+// 5-2. add the streaming velocity (see Note 6)
    real sigma_adv_para, v_adv[3];
-   CR_UpdateStreaming_OneCell( g_ConVar_In[CR_E][idx_in], g_ConVar_In[DENS][idx_in], Bx, By, Bz,
-                               grad_pc, vmax, sigma_adv_para, v_adv, MicroPhy );
-
-// 5-3. add the streaming velocity
    real vtot1 = v1;
    real vtot2 = v2;
    real vtot3 = v3;
    if ( CR_stream ) {
+      CR_UpdateStreaming_OneCell( g_ConVar_In[CR_E][idx_in], g_ConVar_In[DENS][idx_in], Bx, By, Bz,
+                                  grad_pc, vmax, sigma_adv_para, v_adv, MicroPhy );
       vtot1 += v_adv[0];
       vtot2 += v_adv[1];
       vtot3 += v_adv[2];
@@ -876,18 +876,20 @@ void CR_TwoMomentSource_HalfStep( real OneCell[NCOMP_TOTAL_PLUS_MAG],
 
 // 11. compute perpendicular work ec_source = v_perp*grad(Pc)
 #  ifdef MHD
-   real dpcdx_B = grad_pc[0], dpcdy_B = grad_pc[1], dpcdz_B = grad_pc[2];
-   RotateVec( sint, cost, sinp, cosp, dpcdx_B, dpcdy_B, dpcdz_B );
+   if ( CR_Ec_source ) {
+      real dpcdx_B = grad_pc[0], dpcdy_B = grad_pc[1], dpcdz_B = grad_pc[2];
+      RotateVec( sint, cost, sinp, cosp, dpcdx_B, dpcdy_B, dpcdz_B );
 
-// compute perpendicular gas velocity (t^n, see Note 4)
-   const real rho_n = g_ConVar_In[DENS][idx_in];
-   real v1_B = g_ConVar_In[MOMX][idx_in] / rho_n;
-   real v2_B = g_ConVar_In[MOMY][idx_in] / rho_n;
-   real v3_B = g_ConVar_In[MOMZ][idx_in] / rho_n;
-   RotateVec( sint, cost, sinp, cosp, v1_B, v2_B, v3_B );
+//    compute perpendicular gas velocity (t^n, see Note 4)
+      const real rho_n = g_ConVar_In[DENS][idx_in];
+      real v1_B = g_ConVar_In[MOMX][idx_in] / rho_n;
+      real v2_B = g_ConVar_In[MOMY][idx_in] / rho_n;
+      real v3_B = g_ConVar_In[MOMZ][idx_in] / rho_n;
+      RotateVec( sint, cost, sinp, cosp, v1_B, v2_B, v3_B );
 
-   const real ec_source = v2_B * dpcdy_B + v3_B * dpcdz_B;
-   if ( CR_Ec_source )   new_ec += dt_source * ec_source;  // TODO: Wrap this step in if ( CR_Ec_source )
+      const real ec_source = v2_B * dpcdy_B + v3_B * dpcdz_B;
+      new_ec += dt_source * ec_source;
+   }
 #  endif
 
 // 12. back-reaction to gas momentum and energy
@@ -1014,16 +1016,14 @@ void CR_TwoMomentSource_FullStep( const real g_PriVar_Half[][ CUBE(FLU_NXT) ],
          grad_pc[n] *= _dh / vmax;
       }
 
-//    5-2. streaming opacity and velocity (see Note 6)
+//    5-2. add the streaming velocity (see Note 6)
       real sigma_adv_para, v_adv[3];
-      CR_UpdateStreaming_OneCell( g_PriVar_Half[CR_E][idx_pvar], g_PriVar_Half[DENS][idx_pvar], Bx, By, Bz,
-                                  grad_pc, vmax, sigma_adv_para, v_adv, MicroPhy );
-
-//    5-3. add the streaming velocity
       real vtot1 = v1;
       real vtot2 = v2;
       real vtot3 = v3;
       if ( CR_stream ) {
+         CR_UpdateStreaming_OneCell( g_PriVar_Half[CR_E][idx_pvar], g_PriVar_Half[DENS][idx_pvar], Bx, By, Bz,
+                                     grad_pc, vmax, sigma_adv_para, v_adv, MicroPhy );
          vtot1 += v_adv[0];
          vtot2 += v_adv[1];
          vtot3 += v_adv[2];
@@ -1116,17 +1116,19 @@ void CR_TwoMomentSource_FullStep( const real g_PriVar_Half[][ CUBE(FLU_NXT) ],
 
 //    11. compute perpendicular work ec_source = v_perp*grad(Pc)
 #     ifdef MHD
-      real dpcdx_B = grad_pc[0], dpcdy_B = grad_pc[1], dpcdz_B = grad_pc[2];
-      RotateVec( sint, cost, sinp, cosp, dpcdx_B, dpcdy_B, dpcdz_B );
+      if ( CR_Ec_source ) {
+         real dpcdx_B = grad_pc[0], dpcdy_B = grad_pc[1], dpcdz_B = grad_pc[2];
+         RotateVec( sint, cost, sinp, cosp, dpcdx_B, dpcdy_B, dpcdz_B );
 
-//    compute perpendicular gas velocity (half-step primitive, see Note 4)
-      real v1_B = g_PriVar_Half[1][idx_pvar];
-      real v2_B = g_PriVar_Half[2][idx_pvar];
-      real v3_B = g_PriVar_Half[3][idx_pvar];
-      RotateVec( sint, cost, sinp, cosp, v1_B, v2_B, v3_B );
+//       compute perpendicular gas velocity (half-step primitive, see Note 4)
+         real v1_B = g_PriVar_Half[1][idx_pvar];
+         real v2_B = g_PriVar_Half[2][idx_pvar];
+         real v3_B = g_PriVar_Half[3][idx_pvar];
+         RotateVec( sint, cost, sinp, cosp, v1_B, v2_B, v3_B );
 
-      const real ec_source = v2_B * dpcdy_B + v3_B * dpcdz_B;
-      if ( CR_Ec_source )   new_ec += dt * ec_source;  // TODO: Wrap this step in if ( CR_Ec_source )
+         const real ec_source = v2_B * dpcdy_B + v3_B * dpcdz_B;
+         new_ec += dt * ec_source;
+      }
 #     endif
 
 //    12. back-reaction to gas momentum and energy
