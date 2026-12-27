@@ -447,15 +447,14 @@ static void CR_ComputeHLLEFlux( const real Ec_L, const real Ec_R,
 // Note        : 1. Donor-cell reconstruction, since Athena++ forces it at VL2 stage 1
 //               2. vdiff is evaluated at cell centers
 //               3. Overwrites g_Flux_Half[CR_*] computed by Hydro_RiemannPredict_Flux()
-//                  and zeroes g_Flux_Half[ADV_SIGMA] (unused field)
 //
 // Parameter   : g_ConVar    : Array storing the input cell-centered conserved variables
-//               g_Flux_Half : Array storing the face-centered fluxes (CR_* and ADV_SIGMA slots are overwritten)
+//               g_Flux_Half : Array storing the face-centered fluxes (CR_* slots are overwritten)
 //               g_CC_B      : Array storing the input cell-centered B field
 //               dh          : Cell size
 //               MicroPhy    : Microphysics object
 //
-// Return      : g_Flux_Half[CR_*/ADV_SIGMA]
+// Return      : g_Flux_Half[CR_*]
 //
 // Reference   : Athena++ src/cr/integrators/cr_transport.cpp, cr_flux.cpp
 //-------------------------------------------------------------------------------------------------------
@@ -553,9 +552,6 @@ void CR_TwoMomentFlux_HalfStep( const real g_ConVar[][ CUBE(FLU_NXT) ],
          g_Flux_Half[d][CR_F2][idx_flux] = flux_F[1];
          g_Flux_Half[d][CR_F3][idx_flux] = flux_F[2];
 
-//       6. zero the ADV_SIGMA flux so ADV_SIGMA is not advected
-         g_Flux_Half[d][ADV_SIGMA][idx_flux] = (real)0.0;
-
       } // CGPU_LOOP( idx, size_i*size_j*size_k )
    } // for (int d=0; d<3; d++)
 
@@ -572,18 +568,17 @@ void CR_TwoMomentFlux_HalfStep( const real g_ConVar[][ CUBE(FLU_NXT) ],
 // Note        : 1. Fluxes are computed from reconstructed left/right states
 //               2. vdiff is computed from cell-centered g_PriVar_Half
 //               3. Overwrites g_FC_Flux[CR_*] computed by Hydro_ComputeFlux()
-//                  and zeroes g_FC_Flux[ADV_SIGMA] (unused field)
 //
 // Parameter   : g_FC_Var      : Array storing the input reconstructed face-centered conserved variables
 //               g_PriVar_Half : Array storing the input cell-centered half-step variables
-//               g_FC_Flux     : Array storing the full-step fluxes (CR_* and ADV_SIGMA slots are overwritten)
+//               g_FC_Flux     : Array storing the full-step fluxes (CR_* slots are overwritten)
 //               NFlux         : Stride for accessing g_FC_Flux[]
 //               NSkip_N       : Number of fluxes to skip at the beginning and end in the normal direction
 //               NSkip_T       : Number of fluxes to skip at the beginning and end in the transverse direction
 //               dh            : Cell size
 //               MicroPhy      : Microphysics object
 //
-// Return      : g_FC_Flux[CR_*/ADV_SIGMA]
+// Return      : g_FC_Flux[CR_*]
 //
 // Reference   : Athena++ src/cr/integrators/cr_transport.cpp, cr_flux.cpp
 //-------------------------------------------------------------------------------------------------------
@@ -692,9 +687,6 @@ void CR_TwoMomentFlux_FullStep( const real g_FC_Var[][NCOMP_TOTAL_PLUS_MAG][ CUB
          g_FC_Flux[d][CR_F1][idx_flux] = flux_F[0];
          g_FC_Flux[d][CR_F2][idx_flux] = flux_F[1];
          g_FC_Flux[d][CR_F3][idx_flux] = flux_F[2];
-
-//       6. zero the ADV_SIGMA flux so ADV_SIGMA is not advected
-         g_FC_Flux[d][ADV_SIGMA][idx_flux] = (real)0.0;
 
       } // CGPU_LOOP( idx, idx_flux_e[0]*idx_flux_e[1]*idx_flux_e[2] )
    } // for (int d=0; d<3; d++)
