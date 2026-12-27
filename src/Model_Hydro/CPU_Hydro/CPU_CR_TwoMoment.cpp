@@ -618,14 +618,18 @@ void CR_TwoMomentFlux_FullStep( const real g_FC_Var[][NCOMP_TOTAL_PLUS_MAG][ CUB
                   break;
       } // switch ( d )
 
+//    skip the extra transverse fluxes used only by the CT electric field
+      const int flux_offset[3] = { (d==0)?0:1, (d==1)?0:1, (d==2)?0:1 };
+      for (int t=0; t<3; t++)    idx_flux_e[t] -= 2*flux_offset[t];
+
       const int size_ij = idx_flux_e[0]*idx_flux_e[1];
 
       CGPU_LOOP( idx, idx_flux_e[0]*idx_flux_e[1]*idx_flux_e[2] )
       {
 //       flux index
-         const int i_flux   = idx % idx_flux_e[0];
-         const int j_flux   = idx % size_ij / idx_flux_e[0];
-         const int k_flux   = idx / size_ij;
+         const int i_flux   = idx % idx_flux_e[0]           + flux_offset[0];
+         const int j_flux   = idx % size_ij / idx_flux_e[0] + flux_offset[1];
+         const int k_flux   = idx / size_ij                 + flux_offset[2];
          const int idx_flux = IDX321( i_flux, j_flux, k_flux, NFlux, NFlux );
 
 //       face-centered variable index for accessing g_FC_Var
