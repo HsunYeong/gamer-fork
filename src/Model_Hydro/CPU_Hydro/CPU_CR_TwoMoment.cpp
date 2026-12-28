@@ -701,7 +701,7 @@ void CR_TwoMomentFlux_FullStep( const real g_FC_Var[][NCOMP_TOTAL_PLUS_MAG][ CUB
 //               2. Gas rho/momentum are taken from the post-flux OneCell[]
 //               3. Applies the gas back-reaction when CR_source is on
 //               4. The ec_source term uses grad(Pc) from g_Flux_Half, velocity from t^n g_ConVar_In
-//                  (= Athena++ stage-1 pre-stage w) just to match Athena++
+//                  (= Athena++ stage-1 pre-stage w)
 //               5. Rotation uses the half-step B in OneCell[MAG_OFFSET+*]
 //               6. sigma_adv and v_adv use grad(Pc) from g_Flux_Half, Ec and rho at t^n, and B at the half step
 //
@@ -925,7 +925,7 @@ void CR_TwoMomentSource_HalfStep( real OneCell[NCOMP_TOTAL_PLUS_MAG],
 //               2. Gas rho/momentum are taken from the post-flux g_Flu_Array_Out[]
 //               3. Applies the gas back-reaction when CR_source is on
 //               4. The ec_source term uses grad(Pc) from g_Flux, velocity from half-step g_PriVar_Half
-//                  (= Athena++ stage-2 pre-stage w) just to match Athena++
+//                  (= Athena++ stage-2 pre-stage w)
 //               5. Rotation uses the half-step B in g_PriVar_Half[MAG_OFFSET+*]
 //                  (= Athena++ stage-2 b_angle)
 //               6. sigma_adv and v_adv use grad(Pc) from g_Flux, and Ec, rho, and B at the half step
