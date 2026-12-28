@@ -975,14 +975,14 @@ void CR_TwoMomentSource_FullStep( const real g_PriVar_Half[][ CUBE(FLU_NXT) ],
 
 //    1. get the CR state
 //       --> CR_E is already floored by Hydro_FullStepUpdate(); FMAX is only a safeguard
-      real ec  = FMAX( g_Output[CR_E ][idx_out], TINY_NUMBER );  // Should we use MIN_DENS instead?
+      real ec  = FMAX( g_Output[CR_E ][idx_out], TINY_NUMBER );
       real fc1 = g_Output[CR_F1][idx_out];
       real fc2 = g_Output[CR_F2][idx_out];
       real fc3 = g_Output[CR_F3][idx_out];
 
 //    2. get gas density and velocity
 //       --> floor rho here since Hydro_FullStepUpdate() does not floor it (deferred to Flu_Close())
-      const real rho = FMAX( g_Output[DENS][idx_out], TINY_NUMBER );
+      const real rho = FMAX( g_Output[DENS][idx_out], TINY_NUMBER );  // Should we use MIN_DENS instead?
       real v1 = g_Output[MOMX][idx_out] / rho;
       real v2 = g_Output[MOMY][idx_out] / rho;
       real v3 = g_Output[MOMZ][idx_out] / rho;
