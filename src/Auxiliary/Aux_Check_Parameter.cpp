@@ -2069,8 +2069,8 @@ void Aux_Check_Parameter()
 // warning
 // ------------------------------
    if ( MPI_Rank == 0 ) {
-      if ( CR_CFL < 0.0  ||  CR_CFL > 1.0 )
-         Aux_Message( stderr, "WARNING : CR_CFL (%14.7e) is not within the normal range [0...1] !!\n", CR_CFL );
+      if ( CR_CFL > 1.0 )
+         Aux_Message( stderr, "WARNING : CR_CFL (%14.7e) is not within the normal range (0...1] !!\n", CR_CFL );
    } // if ( MPI_Rank == 0 )
 
 #endif // ifdef CR_TWOMOMENT
