@@ -62,15 +62,15 @@ extern void CR_AddDiffuseFlux_1Face( const real g_ConVar[][ CUBE(FLU_NXT) ],
                                      const MicroPhy_t *MicroPhy );
 #endif
 #ifdef CR_TWOMOMENT
-extern void CR_TwoMomentSource_1stCorr( real OneCell[NCOMP_TOTAL], const real VarC[NCOMP_TOTAL_PLUS_MAG],
+extern void CR_TwoMomentSource_1stCorr( real OneCell[NCOMP_TOTAL], const real VarC[NCOMP_TOTAL_PLUS_MAG], const real sigma[4],
                                         const real grad_pc[3], const real dt, const real dh, const MicroPhy_t *MicroPhy );
-extern void CR_TwoMomentFlux_1stCorr( const int d, const real L_In[], const real R_In[], real Flux_Out[],
-                                      const real dh, const MicroPhy_t *MicroPhy );
-extern void CR_UpdateOpacity_OneCell( real  OneCell[NCOMP_TOTAL_PLUS_MAG], const real FluIn[][ CUBE(FLU_NXT) ],
+extern void CR_TwoMomentFlux_1stCorr( const int d, const real L_In[], const real R_In[], const real sigmaL, const real sigmaR,
+                                      real Flux_Out[], const real dh, const MicroPhy_t *MicroPhy );
+extern void CR_UpdateOpacity_OneCell( real sigma[4], const real  OneCell[NCOMP_TOTAL_PLUS_MAG], const real FluIn[][ CUBE(FLU_NXT) ],
                                       const int idx_in, const int didx[3], const real _2dh, const MicroPhy_t *MicroPhy );
 extern void CR_UpdateStreaming_OneCell( const real Ec, const real rho,
                                         const real Bx, const real By, const real Bz,
-                                        const real grad_pc[3], const real vmax,
+                                        const real grad_pc[3],
                                         real &sigma_adv, real v_adv[3], const MicroPhy_t *MicroPhy );
 #endif
 #endif // #if ( MODEL == HYDRO )
@@ -654,6 +654,9 @@ void CorrectUnphysical( const int lv, const int NPG, const int *PID0_List,
 #  ifdef MHD
    real CC_B[3], CC_Engy, FC_B[3][2];
 #  endif
+#ifdef CR_TWOMOMENT
+   real sigmaL[3][4], sigmaC[4], sigmaR[3][4];
+#endif
 
 // variables for OPT__1ST_FLUX_CORR == FIRST_FLUX_CORR_3D1D
    const int  Corr1D_NBuf          = 1;
@@ -753,11 +756,11 @@ void CorrectUnphysical( const int lv, const int NPG, const int *PID0_List,
 //             update opacity
 #              ifdef CR_TWOMOMENT
                const real _2dh   = (real)0.5 / dh;
-               CR_UpdateOpacity_OneCell( VarC, h_Flu_Array_F_In[TID], idx_in, didx, _2dh, &MicroPhy );
+               CR_UpdateOpacity_OneCell( sigmaC, VarC, h_Flu_Array_F_In[TID], idx_in, didx, _2dh, &MicroPhy );
                for (int d=0; d<3; d++)
                {
-                  CR_UpdateOpacity_OneCell( VarL[d], h_Flu_Array_F_In[TID], idx_in - didx[d], didx, _2dh, &MicroPhy );
-                  CR_UpdateOpacity_OneCell( VarR[d], h_Flu_Array_F_In[TID], idx_in + didx[d], didx, _2dh, &MicroPhy );
+                  CR_UpdateOpacity_OneCell( sigmaL[d], VarL[d], h_Flu_Array_F_In[TID], idx_in - didx[d], didx, _2dh, &MicroPhy );
+                  CR_UpdateOpacity_OneCell( sigmaR[d], VarR[d], h_Flu_Array_F_In[TID], idx_in + didx[d], didx, _2dh, &MicroPhy );
                }
 #              endif
 
@@ -886,8 +889,8 @@ void CorrectUnphysical( const int lv, const int NPG, const int *PID0_List,
 
 #                 ifdef CR_TWOMOMENT
 //                compute two-moment CR flux
-                  CR_TwoMomentFlux_1stCorr( d, VarL[d], VarC,    FluxL[d], dh, &MicroPhy );
-                  CR_TwoMomentFlux_1stCorr( d, VarC,    VarR[d], FluxR[d], dh, &MicroPhy );
+                  CR_TwoMomentFlux_1stCorr( d, VarL[d], VarC,    sigmaL[d][0], sigmaC   [0], FluxL[d], dh, &MicroPhy );
+                  CR_TwoMomentFlux_1stCorr( d, VarC,    VarR[d], sigmaC   [0], sigmaR[d][0], FluxR[d], dh, &MicroPhy );
 #                 endif
 
                } // for (int d=0; d<3; d++)
@@ -920,11 +923,11 @@ void CorrectUnphysical( const int lv, const int NPG, const int *PID0_List,
                real sigma_adv_new;
                real v_adv_new[3];
                CR_UpdateStreaming_OneCell( VarC[CR_E], VarC[DENS], CC_B[MAGX], CC_B[MAGY], CC_B[MAGZ],
-                                           grad_pc, MicroPhy.CR_vmax, sigma_adv_new, v_adv_new, &MicroPhy );
-               VarC[ADV_SIGMA] = sigma_adv_new;
-               VarC[ADV_VX   ] = v_adv_new[0];
-               VarC[ADV_VY   ] = v_adv_new[1];
-               VarC[ADV_VZ   ] = v_adv_new[2];
+                                           grad_pc, sigma_adv_new, v_adv_new, &MicroPhy );
+               sigmaC[0] = sigma_adv_new;
+               sigmaC[1] = v_adv_new[0];
+               sigmaC[2] = v_adv_new[1];
+               sigmaC[3] = v_adv_new[2];
 #              endif
 
                for (int v=0; v<NCOMP_TOTAL; v++)
@@ -945,7 +948,7 @@ void CorrectUnphysical( const int lv, const int NPG, const int *PID0_List,
 
 //             add two-moment CR source terms
 #              ifdef CR_TWOMOMENT
-               CR_TwoMomentSource_1stCorr( Update, VarC, grad_pc, dt, dh, &MicroPhy );
+               CR_TwoMomentSource_1stCorr( Update, VarC, sigmaC, grad_pc, dt, dh, &MicroPhy );
 #              endif
 
             } // if ( OPT__1ST_FLUX_CORR != FIRST_FLUX_CORR_NONE )

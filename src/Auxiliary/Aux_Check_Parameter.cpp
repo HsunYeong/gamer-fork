@@ -2078,7 +2078,7 @@ void Aux_Check_Parameter()
 #     error : ERROR : CR_TWOMOMENT must use EOS_GAMMA !! CR pressure is handled by the two-moment source term
 #  endif
 
-// one extra ghost layer for the outermost ADV_* in CR_UpdateOpacity()
+// one extra ghost layer for the central difference in CR_ComputeOpacity()
 #  if ( FLU_GHOST_SIZE != 3 + LR_GHOST_SIZE )
 #     error : ERROR : CR_TWOMOMENT requires FLU_GHOST_SIZE == 3 + LR_GHOST_SIZE !!
 #  endif
