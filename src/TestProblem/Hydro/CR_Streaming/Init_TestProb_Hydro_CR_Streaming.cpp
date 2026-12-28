@@ -90,6 +90,9 @@ void Validate()
    Aux_Error( ERROR_INFO, "CR_DIFFUSION must be disabled !!\n" );
 #  endif
 
+   if ( OPT__FLAG_USER  &&  OPT__FLAG_USER_NUM != 2 )
+      Aux_Error( ERROR_INFO, "OPT__FLAG_USER_NUM (%d) != 2 when enabling OPT__FLAG_USER !!\n", OPT__FLAG_USER_NUM );
+
 
 // warnings
 
@@ -154,8 +157,35 @@ void SetParameter()
       Aux_Error( ERROR_INFO, "CR_Streaming_B_theta/B_phi are only supported for CR_Streaming_Test = %d (3D blast) !!\n",
                  CR_TEST_BLAST_3D );
 
-// TODO: Reject CR_Streaming_Dir = 3 except for CR_TEST_CLASSIC_SOUNDWAVE (SetGridIC() reads amr->BoxCenter[3])
-// TODO: Reject CR_Streaming_GradOutflowBC with CR_TEST_BOTTLENECK_1D/PAPER_SHOCK (overrides their BC_User_Ptr)
+   if ( CR_Streaming_Dir == 3  &&  CR_Streaming_Test != CR_TEST_CLASSIC_SOUNDWAVE )
+      Aux_Error( ERROR_INFO, "CR_Streaming_Dir = 3 is only supported for CR_Streaming_Test = %d (sound wave) !!\n",
+                 CR_TEST_CLASSIC_SOUNDWAVE );
+
+   if ( CR_Streaming_Dir != 0  &&  CR_Streaming_Test != CR_TEST_TRIANGULAR_1D  &&
+        CR_Streaming_Test != CR_TEST_GAUSSIAN_1D  &&  CR_Streaming_Test != CR_TEST_CLASSIC_SOUNDWAVE )
+      Aux_Error( ERROR_INFO, "CR_Streaming_Dir (%d) must be 0 for CR_Streaming_Test = %d !!\n",
+                 CR_Streaming_Dir, CR_Streaming_Test );
+
+   if ( CR_Streaming_GradOutflowBC  &&
+        ( CR_Streaming_Test == CR_TEST_BOTTLENECK_1D  ||  CR_Streaming_Test == CR_TEST_PAPER_SHOCK ) )
+      Aux_Error( ERROR_INFO, "CR_Streaming_GradOutflowBC is not supported for CR_Streaming_Test = %d !!\n",
+                 CR_Streaming_Test );
+
+   if ( CR_Streaming_Test == CR_TEST_BOTTLENECK_1D  &&
+        ( OPT__BC_FLU[0] != BC_FLU_USER  ||  OPT__BC_FLU[1] == BC_FLU_USER ) )
+      Aux_Error( ERROR_INFO, "CR_Streaming_Test = %d must set OPT__BC_FLU_XM = %d and OPT__BC_FLU_XP != %d !!\n",
+                 CR_Streaming_Test, BC_FLU_USER, BC_FLU_USER );
+
+   if ( CR_Streaming_Test == CR_TEST_PAPER_SHOCK  &&
+        ( OPT__BC_FLU[0] != BC_FLU_USER  ||  OPT__BC_FLU[1] != BC_FLU_USER ) )
+      Aux_Error( ERROR_INFO, "CR_Streaming_Test = %d must set OPT__BC_FLU_XM/XP = %d !!\n",
+                 CR_Streaming_Test, BC_FLU_USER );
+
+// BottleneckBC() and GradOutflowBC() only support the x faces
+   if ( CR_Streaming_Test == CR_TEST_BOTTLENECK_1D  ||  CR_Streaming_GradOutflowBC )
+      for (int f=2; f<6; f++)
+         if ( OPT__BC_FLU[f] == BC_FLU_USER )
+            Aux_Error( ERROR_INFO, "OPT__BC_FLU[%d] = %d is only supported on the x faces !!\n", f, BC_FLU_USER );
 
 
 // (2) set the problem-specific derived parameters
