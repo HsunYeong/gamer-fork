@@ -2062,6 +2062,10 @@ void Aux_Check_Parameter()
       Aux_Error( ERROR_INFO, "The 1st-order flux correction re-updates CR fields with hydro-only 1st-order fluxes "
                              "(no two-moment fluxes) !!\n" );
 
+   for (int f=0; f<6; f++)
+      if ( OPT__BC_FLU[f] == BC_FLU_REFLECTING  ||  OPT__BC_FLU[f] == BC_FLU_DIODE )
+         Aux_Error( ERROR_INFO, "reflecting/diode boundary conditions (OPT__BC_FLU=3/5) are not supported for CR_TWOMOMENT !!\n" );
+
 // warning
 // ------------------------------
    if ( MPI_Rank == 0 ) {
