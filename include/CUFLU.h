@@ -619,7 +619,11 @@ using complex_type = typename FFT::value_type;
 
 // 4. source-term solver
 //=========================================================================================
+#  ifdef CR_COOLING
+#     define SRC_BLOCK_SIZE         256
+#  else
 #     define SRC_BLOCK_SIZE         512
+#  endif
 
 // use shuffle reduction in the KEPLER and later GPUs
 #  if ( GPU_ARCH == KEPLER  ||  GPU_ARCH == MAXWELL  ||  GPU_ARCH == PASCAL        ||  GPU_ARCH == VOLTA  ||  \
