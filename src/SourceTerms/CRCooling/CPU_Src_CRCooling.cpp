@@ -377,15 +377,19 @@ static void Src_CRCooling( real fluid[], const real B[],
    const real CR_CoolingRate  = CoulombLoss * ElectronNumDens + HadronicLoss * NucleonNumDens;
    const real Gas_HeatingRate = CoulombLoss * ElectronNumDens + HadronicLoss * NucleonNumDens * LossFrac;
 
-   const real dEcr = Ecr * ( EXP( -CR_CoolingRate*dt ) - (real)1.0  );
+   const real CoolRatio = EXP( -CR_CoolingRate*dt );
+   const real dEcr = Ecr * ( CoolRatio - (real)1.0);
    const real dEth = Ecr * ( (real)1.0 - EXP( -Gas_HeatingRate*dt ) );
 
 #  ifdef COSMIC_RAY
-   fluid[CRAY] += dEcr;
-   fluid[ENGY] += ( dEcr + dEth );
+   fluid[CRAY ] += dEcr;
+   fluid[ENGY ] += ( dEcr + dEth );
 #  elif ( defined CR_TWOMOMENT )
-   fluid[CR_E] += dEcr;
-   fluid[ENGY] += dEth;
+   fluid[CR_E ] += dEcr;
+   fluid[CR_F1] *= CoolRatio;
+   fluid[CR_F2] *= CoolRatio;
+   fluid[CR_F3] *= CoolRatio;
+   fluid[ENGY ] += dEth;
 #  endif
 
 } // FUNCTION : Src_CRCooling
