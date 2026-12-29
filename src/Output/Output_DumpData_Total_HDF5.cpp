@@ -2260,12 +2260,6 @@ void FillIn_Makefile( Makefile_t &Makefile )
    Makefile.CR_TwoMoment           = 0;
 #  endif
 
-#  ifdef CR_TWOMOMENT
-   Makefile.CR_TwoMoment           = 1;
-#  else
-   Makefile.CR_TwoMoment           = 0;
-#  endif
-
    Makefile.EoS                    = EOS;
 
 #  ifdef BAROTROPIC_EOS
@@ -4247,7 +4241,7 @@ void GetCompound_InputPara( hid_t &H5_TypeID, const int NFieldStored )
    H5Tinsert( H5_TypeID, "FB_ResolvedSNeII_EjectMass",  HOFFSET(InputPara_t,FB_ResolvedSNeII_EjectMass  ), H5T_NATIVE_DOUBLE  );
    H5Tinsert( H5_TypeID, "FB_ResolvedSNeII_EjectMetal", HOFFSET(InputPara_t,FB_ResolvedSNeII_EjectMetal ), H5T_NATIVE_DOUBLE  );
    H5Tinsert( H5_TypeID, "FB_ResolvedSNeII_MinMGas",    HOFFSET(InputPara_t,FB_ResolvedSNeII_MinMGas    ), H5T_NATIVE_DOUBLE  );
-#  if ( defined COSMIC_RAY || defined CR_TWOMOMENT )
+#  ifdef HAS_CR
    H5Tinsert( H5_TypeID, "FB_ResolvedSNeII_CRayRatio",  HOFFSET(InputPara_t,FB_ResolvedSNeII_CRayRatio  ), H5T_NATIVE_DOUBLE  );
 #  endif
    H5Tinsert( H5_TypeID, "FB_ResolvedSNeII_Record",     HOFFSET(InputPara_t,FB_ResolvedSNeII_Record     ), H5T_NATIVE_INT     );
@@ -4264,6 +4258,7 @@ void GetCompound_InputPara( hid_t &H5_TypeID, const int NFieldStored )
 #  endif // #ifdef COSMIC_RAY
 #  ifdef CR_TWOMOMENT
    H5Tinsert( H5_TypeID, "CR_Source",              HOFFSET(InputPara_t,CR_Source              ), H5T_NATIVE_INT               );
+   H5Tinsert( H5_TypeID, "CR_SourceMinDens",       HOFFSET(InputPara_t,CR_SourceMinDens       ), H5T_NATIVE_DOUBLE            );
    H5Tinsert( H5_TypeID, "CR_Stream",              HOFFSET(InputPara_t,CR_Stream              ), H5T_NATIVE_INT               );
    H5Tinsert( H5_TypeID, "CR_EcSource",            HOFFSET(InputPara_t,CR_EcSource            ), H5T_NATIVE_INT               );
    H5Tinsert( H5_TypeID, "CR_Vmax",                HOFFSET(InputPara_t,CR_Vmax                ), H5T_NATIVE_DOUBLE            );
