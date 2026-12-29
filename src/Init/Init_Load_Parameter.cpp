@@ -332,7 +332,7 @@ void Init_Load_Parameter()
    ReadPara->Add( "FB_RESOLVED_SNEII_EJECT_MASS",  &FB_RESOLVED_SNEII_EJECT_MASS,  0.0,            0.0,           NoMax_double   );
    ReadPara->Add( "FB_RESOLVED_SNEII_EJECT_METAL", &FB_RESOLVED_SNEII_EJECT_METAL, 0.0,            0.0,           NoMax_double   );
    ReadPara->Add( "FB_RESOLVED_SNEII_MIN_M_GAS",   &FB_RESOLVED_SNEII_MIN_M_GAS,   0.0,            0.0,           NoMax_double   );
-#  if ( defined COSMIC_RAY || defined CR_TWOMOMENT )
+#  ifdef HAS_CR
    ReadPara->Add( "FB_RESOLVED_SNEII_CRAY_RATIO",  &FB_RESOLVED_SNEII_CRAY_RATIO,  0.1,            0.0,           1.0            );
 #  endif
    ReadPara->Add( "FB_RESOLVED_SNEII_RECORD",      &FB_RESOLVED_SNEII_RECORD,      false,          Useless_bool,  Useless_bool   );
@@ -355,15 +355,15 @@ void Init_Load_Parameter()
    ReadPara->Add( "CR_SOURCE_MIN_DENS",         &CR_SOURCE_MIN_DENS,              1.0e-5,          Eps_double,    NoMax_double   );
    ReadPara->Add( "CR_STREAM",                  &CR_STREAM,                       true,            Useless_bool,  Useless_bool   );
    ReadPara->Add( "CR_EC_SOURCE",               &CR_EC_SOURCE,                    true,            Useless_bool,  Useless_bool   );
-   ReadPara->Add( "CR_VMAX",                    &CR_VMAX,                         1e2,             0.0,           NoMax_double   );
+   ReadPara->Add( "CR_VMAX",                    &CR_VMAX,                         1e2,             Eps_double,    NoMax_double   );
    ReadPara->Add( "CR_SIGMA",                   &CR_SIGMA,                        1e8,             0.0,           NoMax_double   );
    ReadPara->Add( "CR_SIGMA_PERP",              &CR_SIGMA_PERP,                   1e8,             0.0,           NoMax_double   );
    ReadPara->Add( "CR_MAX_OPACITY",             &CR_MAX_OPACITY,                  1e10,            0.0,           NoMax_double   );
    ReadPara->Add( "CR_TAU_ASYM_LIM",            &CR_TAU_ASYM_LIM,                 1e-3,            0.0,           NoMax_double   );
    ReadPara->Add( "CR_TAUFACT",                 &CR_TAUFACT,                      1.0,             0.0,           NoMax_double   );
    ReadPara->Add( "CR_VEL_FLX_FLAG",            &CR_VEL_FLX_FLAG,                 false,           Useless_bool,  Useless_bool   );
-   ReadPara->Add( "CR_CFL",                     &CR_CFL,                          0.3,             0.0,           NoMax_double   );
-#  endif
+   ReadPara->Add( "CR_CFL",                     &CR_CFL,                          0.3,             Eps_double,    NoMax_double   );
+# endif
 
 // fluid solvers in HYDRO
 #  if ( MODEL == HYDRO )

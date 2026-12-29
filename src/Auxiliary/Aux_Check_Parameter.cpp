@@ -2086,17 +2086,15 @@ void Aux_Check_Parameter()
    if ( OPT__LR_LIMITER == LR_LIMITER_EXTPRE )
       Aux_Error( ERROR_INFO, "OPT__LR_LIMITER == LR_LIMITER_EXTPRE is not supported for CR_TWOMOMENT !!\n" );
 
+   for (int f=0; f<6; f++)
+      if ( OPT__BC_FLU[f] == BC_FLU_REFLECTING  ||  OPT__BC_FLU[f] == BC_FLU_DIODE )
+         Aux_Error( ERROR_INFO, "reflecting/diode boundary conditions (OPT__BC_FLU=3/5) are not supported for CR_TWOMOMENT !!\n" );
+
 // warning
 // ------------------------------
    if ( MPI_Rank == 0 ) {
-      if ( CR_CFL < 0.0  ||  CR_CFL > 1.0 )
-         Aux_Message( stderr, "WARNING : CR_CFL (%14.7e) is not within the normal range [0...1] !!\n", CR_CFL );
-
-//    see CPU_dtSolver_HydroCFL() in CPU_dtSolver_HydroCFL.cpp
-      if ( CR_CFL > DT__FLUID )
-         Aux_Message( stderr, "WARNING : CR_CFL (%14.7e) > DT__FLUID (%14.7e) will not be "
-                              "good when gas speeds exceed CR_VMAX !!\n", CR_CFL, DT__FLUID );
-
+      if ( CR_CFL > 1.0 )
+         Aux_Message( stderr, "WARNING : CR_CFL (%14.7e) is not within the normal range (0...1] !!\n", CR_CFL );
    } // if ( MPI_Rank == 0 )
 
 #endif // ifdef CR_TWOMOMENT

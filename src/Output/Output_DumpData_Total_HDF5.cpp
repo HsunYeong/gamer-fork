@@ -79,7 +79,7 @@ Procedure for outputting new variables:
 
 
 //-------------------------------------------------------------------------------------------------------
-// Function    :  Output_DumpData_Total_HDF5 (FormatVersion = 2518)
+// Function    :  Output_DumpData_Total_HDF5 (FormatVersion = 2520)
 // Description :  Output all simulation data in the HDF5 format, which can be used as a restart file
 //                or loaded by YT
 //
@@ -302,6 +302,7 @@ Procedure for outputting new variables:
 //                                             SF_CREATE_STAR_MAX_GAS_TEMP, SF_CREATE_STAR_MAX_GAS_JEANSL
 //                2517 : 2026/10/11 --> output INIT_T
 //                2518 : 2026/10/24 --> output particle gravitational potential
+//                2520 : 2026/12/27 --> output CR_TWOMOMENT and its runtime parameters
 //-------------------------------------------------------------------------------------------------------
 void Output_DumpData_Total_HDF5( const char *FileName )
 {
@@ -1916,7 +1917,7 @@ void FillIn_KeyInfo( KeyInfo_t &KeyInfo, const int NFieldStored )
 
    const time_t CalTime = time( NULL );   // calendar time
 
-   KeyInfo.FormatVersion        = 2518;
+   KeyInfo.FormatVersion        = 2520;
    KeyInfo.Model                = MODEL;
    KeyInfo.NLevel               = NLEVEL;
    KeyInfo.NCompFluid           = NCOMP_FLUID;
@@ -1979,6 +1980,11 @@ void FillIn_KeyInfo( KeyInfo_t &KeyInfo, const int NFieldStored )
 #  else // #ifdef COSMIC_RAY
    KeyInfo.CosmicRay            = 0;
 #  endif // #ifdef COSMIC_RAY .. else ...
+#  ifdef CR_TWOMOMENT
+   KeyInfo.CR_TwoMoment         = 1;
+#  else
+   KeyInfo.CR_TwoMoment         = 0;
+#  endif
 #  endif // #if ( MODEL == HYDRO )
 
    for (int d=0; d<3; d++)
@@ -2248,6 +2254,11 @@ void FillIn_Makefile( Makefile_t &Makefile )
 #  else // #ifdef COSMIC_RAY
    Makefile.CosmicRay              = 0;
 #  endif // #ifdef COSMIC_RAY .. else ...
+#  ifdef CR_TWOMOMENT
+   Makefile.CR_TwoMoment           = 1;
+#  else
+   Makefile.CR_TwoMoment           = 0;
+#  endif
 
 #  ifdef CR_TWOMOMENT
    Makefile.CR_TwoMoment           = 1;
@@ -3068,7 +3079,7 @@ void FillIn_InputPara( InputPara_t &InputPara, const int NFieldStored, char Fiel
    InputPara.FB_ResolvedSNeII_EjectMass  = FB_RESOLVED_SNEII_EJECT_MASS;
    InputPara.FB_ResolvedSNeII_EjectMetal = FB_RESOLVED_SNEII_EJECT_METAL;
    InputPara.FB_ResolvedSNeII_MinMGas    = FB_RESOLVED_SNEII_MIN_M_GAS;
-#  if ( defined COSMIC_RAY || defined CR_TWOMOMENT )
+#  ifdef HAS_CR
    InputPara.FB_ResolvedSNeII_CRayRatio  = FB_RESOLVED_SNEII_CRAY_RATIO;
 #  endif
    InputPara.FB_ResolvedSNeII_Record     = FB_RESOLVED_SNEII_RECORD;
@@ -3083,7 +3094,6 @@ void FillIn_InputPara( InputPara_t &InputPara, const int NFieldStored, char Fiel
    InputPara.CR_Diffusion_MinB       = CR_DIFF_MIN_B;
 #  endif
 #  endif // #ifdef COSMIC_RAY
-
 #  ifdef CR_TWOMOMENT
    InputPara.CR_Source               = CR_SOURCE;
    InputPara.CR_SourceMinDens        = CR_SOURCE_MIN_DENS;
@@ -3094,8 +3104,8 @@ void FillIn_InputPara( InputPara_t &InputPara, const int NFieldStored, char Fiel
    InputPara.CR_SigmaPerp            = CR_SIGMA_PERP;
    InputPara.CR_MaxOpacity           = CR_MAX_OPACITY;
    InputPara.CR_TauAsymLim           = CR_TAU_ASYM_LIM;
-   InputPara.CR_Taufact              = CR_TAUFACT;
-   InputPara.CR_Vel_Flx_Flag         = CR_VEL_FLX_FLAG;
+   InputPara.CR_TauFact              = CR_TAUFACT;
+   InputPara.CR_VelFlxFlag           = CR_VEL_FLX_FLAG;
    InputPara.CR_CFL                  = CR_CFL;
 #  endif
 
@@ -3536,6 +3546,7 @@ void GetCompound_Makefile( hid_t &H5_TypeID )
    H5Tinsert( H5_TypeID, "Magnetohydrodynamics",   HOFFSET(Makefile_t,Magnetohydrodynamics   ), H5T_NATIVE_INT );
    H5Tinsert( H5_TypeID, "SRHydrodynamics",        HOFFSET(Makefile_t,SRHydrodynamics        ), H5T_NATIVE_INT );
    H5Tinsert( H5_TypeID, "CosmicRay",              HOFFSET(Makefile_t,CosmicRay              ), H5T_NATIVE_INT );
+   H5Tinsert( H5_TypeID, "CR_TwoMoment",           HOFFSET(Makefile_t,CR_TwoMoment           ), H5T_NATIVE_INT );
    H5Tinsert( H5_TypeID, "EoS",                    HOFFSET(Makefile_t,EoS                    ), H5T_NATIVE_INT );
    H5Tinsert( H5_TypeID, "BarotropicEoS",          HOFFSET(Makefile_t,BarotropicEoS          ), H5T_NATIVE_INT );
    H5Tinsert( H5_TypeID, "ExactCooling",           HOFFSET(Makefile_t,ExactCooling           ), H5T_NATIVE_INT );
@@ -4251,6 +4262,19 @@ void GetCompound_InputPara( hid_t &H5_TypeID, const int NFieldStored )
    H5Tinsert( H5_TypeID, "CR_Diffusion_MinB",      HOFFSET(InputPara_t,CR_Diffusion_MinB      ), H5T_NATIVE_DOUBLE            );
 #  endif
 #  endif // #ifdef COSMIC_RAY
+#  ifdef CR_TWOMOMENT
+   H5Tinsert( H5_TypeID, "CR_Source",              HOFFSET(InputPara_t,CR_Source              ), H5T_NATIVE_INT               );
+   H5Tinsert( H5_TypeID, "CR_Stream",              HOFFSET(InputPara_t,CR_Stream              ), H5T_NATIVE_INT               );
+   H5Tinsert( H5_TypeID, "CR_EcSource",            HOFFSET(InputPara_t,CR_EcSource            ), H5T_NATIVE_INT               );
+   H5Tinsert( H5_TypeID, "CR_Vmax",                HOFFSET(InputPara_t,CR_Vmax                ), H5T_NATIVE_DOUBLE            );
+   H5Tinsert( H5_TypeID, "CR_Sigma",               HOFFSET(InputPara_t,CR_Sigma               ), H5T_NATIVE_DOUBLE            );
+   H5Tinsert( H5_TypeID, "CR_SigmaPerp",           HOFFSET(InputPara_t,CR_SigmaPerp           ), H5T_NATIVE_DOUBLE            );
+   H5Tinsert( H5_TypeID, "CR_MaxOpacity",          HOFFSET(InputPara_t,CR_MaxOpacity          ), H5T_NATIVE_DOUBLE            );
+   H5Tinsert( H5_TypeID, "CR_TauAsymLim",          HOFFSET(InputPara_t,CR_TauAsymLim          ), H5T_NATIVE_DOUBLE            );
+   H5Tinsert( H5_TypeID, "CR_TauFact",             HOFFSET(InputPara_t,CR_TauFact             ), H5T_NATIVE_DOUBLE            );
+   H5Tinsert( H5_TypeID, "CR_VelFlxFlag",          HOFFSET(InputPara_t,CR_VelFlxFlag          ), H5T_NATIVE_INT               );
+   H5Tinsert( H5_TypeID, "CR_CFL",                 HOFFSET(InputPara_t,CR_CFL                 ), H5T_NATIVE_DOUBLE            );
+#  endif
 
 // initialization
    H5Tinsert( H5_TypeID, "Opt__Init",               HOFFSET(InputPara_t,Opt__Init               ), H5T_NATIVE_INT              );

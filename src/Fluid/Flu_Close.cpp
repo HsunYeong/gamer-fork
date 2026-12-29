@@ -63,7 +63,7 @@ extern void CR_AddDiffuseFlux_1Face( const real g_ConVar[][ CUBE(FLU_NXT) ],
 #endif
 #ifdef CR_TWOMOMENT
 extern void CR_TwoMomentSource_1stCorr( real OneCell[NCOMP_TOTAL], const real VarC[NCOMP_TOTAL_PLUS_MAG], const real sigma[4],
-                                        const real grad_pc[3], const real dt, const real dh, const MicroPhy_t *MicroPhy );
+                                        const real grad_pc[3], const real dt, const real dh, const real MinDens, const MicroPhy_t *MicroPhy );
 extern void CR_TwoMomentFlux_1stCorr( const int d, const real L_In[], const real R_In[], const real sigmaL, const real sigmaR,
                                       real Flux_Out[], const real dh, const MicroPhy_t *MicroPhy );
 extern void CR_UpdateOpacity_OneCell( real sigma[4], const real  OneCell[NCOMP_TOTAL_PLUS_MAG], const real FluIn[][ CUBE(FLU_NXT) ],
@@ -948,7 +948,7 @@ void CorrectUnphysical( const int lv, const int NPG, const int *PID0_List,
 
 //             add two-moment CR source terms
 #              ifdef CR_TWOMOMENT
-               CR_TwoMomentSource_1stCorr( Update, VarC, sigmaC, grad_pc, dt, dh, &MicroPhy );
+               CR_TwoMomentSource_1stCorr( Update, VarC, sigmaC, grad_pc, dt, dh, MIN_DENS, &MicroPhy );
 #              endif
 
             } // if ( OPT__1ST_FLUX_CORR != FIRST_FLUX_CORR_NONE )

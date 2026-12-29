@@ -814,7 +814,6 @@ struct InputPara_t
    double CR_Diffusion_PerpCoeff;
    double CR_Diffusion_MinB;
 #  endif
-
 #  ifdef CR_TWOMOMENT
    bool   CR_Source;
    double CR_SourceMinDens;
@@ -825,8 +824,8 @@ struct InputPara_t
    double CR_SigmaPerp;
    double CR_MaxOpacity;
    double CR_TauAsymLim;
-   double CR_Taufact;
-   bool   CR_Vel_Flx_Flag;
+   double CR_TauFact;
+   bool   CR_VelFlxFlag;
    double CR_CFL;
 #  endif
 

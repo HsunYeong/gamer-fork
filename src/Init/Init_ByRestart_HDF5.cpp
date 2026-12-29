@@ -108,6 +108,11 @@ void Init_ByRestart_HDF5( const char *FileName )
 #  else // #ifdef COSMIC_RAY
    const int  CosmicRay            = 0;
 #  endif // #ifdef COSMIC_RAY ... else ...
+#  ifdef CR_TWOMOMENT
+   const int  CR_TwoMoment         = 1;
+#  else
+   const int  CR_TwoMoment         = 0;
+#  endif
 #  endif // #if ( MODEL == HYDRO )
 
    KeyInfo_t KeyInfo;
@@ -219,6 +224,9 @@ void Init_ByRestart_HDF5( const char *FileName )
 
    if ( KeyInfo.FormatVersion >= 2421 )
    LoadField( "CosmicRay",            &KeyInfo.CosmicRay,            H5_SetID_KeyInfo, H5_TypeID_KeyInfo,    Fatal, &CosmicRay,             1, NonFatal );
+
+   if ( KeyInfo.FormatVersion >= 2520 )
+   LoadField( "CR_TwoMoment",         &KeyInfo.CR_TwoMoment,         H5_SetID_KeyInfo, H5_TypeID_KeyInfo,    Fatal, &CR_TwoMoment,          1, NonFatal );
 #  endif
 
    LoadField( "Step",                 &KeyInfo.Step,                 H5_SetID_KeyInfo, H5_TypeID_KeyInfo,    Fatal,  NullPtr,              -1, NonFatal );
@@ -1714,6 +1722,7 @@ void Check_Makefile( const char *FileName, const int FormatVersion )
    LoadField( "Magnetohydrodynamics",   &RS.Magnetohydrodynamics,   SID, TID, NonFatal, &RT.Magnetohydrodynamics,   1,    Fatal );
    LoadField( "SRHydrodynamics",        &RS.SRHydrodynamics,        SID, TID, NonFatal, &RT.SRHydrodynamics,        1,    Fatal );
    LoadField( "CosmicRay",              &RS.CosmicRay,              SID, TID, NonFatal, &RT.CosmicRay,              1, NonFatal );
+   LoadField( "CR_TwoMoment",           &RS.CR_TwoMoment,           SID, TID, NonFatal, &RT.CR_TwoMoment,           1, NonFatal );
    LoadField( "EoS",                    &RS.EoS,                    SID, TID, NonFatal, &RT.EoS,                    1, NonFatal );
    LoadField( "BarotropicEoS",          &RS.BarotropicEoS,          SID, TID, NonFatal, &RT.BarotropicEoS,          1, NonFatal );
    LoadField( "ExactCooling",           &RS.ExactCooling,           SID, TID, NonFatal, &RT.ExactCooling,           1, NonFatal );
@@ -2412,7 +2421,6 @@ void Check_InputPara( const char *FileName, const int FormatVersion )
    LoadField( "CR_Diffusion_MinB",       &RS.CR_Diffusion_MinB,       SID, TID, NonFatal, &RT.CR_Diffusion_MinB,        1, NonFatal );
 #  endif
 #  endif // #ifdef COSMIC_RAY
-
 #  ifdef CR_TWOMOMENT
    LoadField( "CR_Source",               &RS.CR_Source,               SID, TID, NonFatal, &RT.CR_Source,                1, NonFatal );
    LoadField( "CR_SourceMinDens",        &RS.CR_SourceMinDens,        SID, TID, NonFatal, &RT.CR_SourceMinDens,         1, NonFatal );
@@ -2423,11 +2431,10 @@ void Check_InputPara( const char *FileName, const int FormatVersion )
    LoadField( "CR_SigmaPerp",            &RS.CR_SigmaPerp,            SID, TID, NonFatal, &RT.CR_SigmaPerp,             1, NonFatal );
    LoadField( "CR_MaxOpacity",           &RS.CR_MaxOpacity,           SID, TID, NonFatal, &RT.CR_MaxOpacity,            1, NonFatal );
    LoadField( "CR_TauAsymLim",           &RS.CR_TauAsymLim,           SID, TID, NonFatal, &RT.CR_TauAsymLim,            1, NonFatal );
-   LoadField( "CR_Taufact",              &RS.CR_Taufact,              SID, TID, NonFatal, &RT.CR_Taufact,               1, NonFatal );
-   LoadField( "CR_Vel_Flx_Flag",         &RS.CR_Vel_Flx_Flag,         SID, TID, NonFatal, &RT.CR_Vel_Flx_Flag,          1, NonFatal );
+   LoadField( "CR_TauFact",              &RS.CR_TauFact,              SID, TID, NonFatal, &RT.CR_TauFact,               1, NonFatal );
+   LoadField( "CR_VelFlxFlag",           &RS.CR_VelFlxFlag,           SID, TID, NonFatal, &RT.CR_VelFlxFlag,            1, NonFatal );
    LoadField( "CR_CFL",                  &RS.CR_CFL,                  SID, TID, NonFatal, &RT.CR_CFL,                   1, NonFatal );
 #  endif
-
 
 // initialization
    LoadField( "Opt__Init",               &RS.Opt__Init,               SID, TID, NonFatal, &RT.Opt__Init,                1, NonFatal );

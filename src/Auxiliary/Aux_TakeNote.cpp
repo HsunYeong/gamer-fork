@@ -1315,9 +1315,9 @@ void Aux_TakeNote()
 #     endif // #ifdef COSMIC_RAY
 
 
-//    record the parameters of two-moment cosmic ray
+//    record the parameters of two-moment cosmic-ray transport
 #     ifdef CR_TWOMOMENT
-      fprintf( Note, "Parameters of Cosmic Rays\n" );
+      fprintf( Note, "Parameters of Two-moment Cosmic-ray Transport\n" );
       fprintf( Note, "***********************************************************************************\n" );
       fprintf( Note, "CR_SOURCE                      % d\n",      CR_SOURCE               );
       fprintf( Note, "CR_STREAM                      % d\n",      CR_STREAM               );
