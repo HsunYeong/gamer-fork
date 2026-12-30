@@ -1257,11 +1257,6 @@ void Aux_TakeNote()
       fprintf( Note, "SRC_CR_HADRONIC_LOSS           % 14.7e\n",  SrcTerms.CRCool_HadronicLoss    );
       fprintf( Note, "SRC_RECORD_CR_COOLING          % d\n",      SrcTerms.CRCool_RecordEngy      ); }
 #     endif
-      fprintf( Note, "SRC_CR_DELAY_INJECTION         % d\n",      SrcTerms.CRDelayInjection       );
-#     ifdef CR_DELAY_INJECTION
-      if ( SrcTerms.CRDelayInjection )
-      fprintf( Note, "SRC_CR_DELAY_TIME              % 14.7e\n",  SrcTerms.CRInj_DelayTime        );
-#     endif
 #     endif
       fprintf( Note, "SRC_USER                       % d\n",      SrcTerms.User                   );
       fprintf( Note, "SRC_GPU_NPGROUP                % d\n",      SRC_GPU_NPGROUP                 );
@@ -1363,6 +1358,9 @@ void Aux_TakeNote()
       fprintf( Note, "                              =% 14.7e Msun\n",  FB_RESOLVED_SNEII_MIN_M_GAS*UNIT_M/Const_Msun   );
 #     ifdef HAS_CR
       fprintf( Note, "FB_RESOLVED_SNEII_CRAY_RATIO   % 14.7e\n",       FB_RESOLVED_SNEII_CRAY_RATIO                    );
+      fprintf( Note, "FB_RESOLVED_SNEII_DELAY_CR     % d\n",           FB_RESOLVED_SNEII_DELAY_CR                      );
+      fprintf( Note, "FB_RESOLVED_SNEII_DELAY_CR_DT  % 14.7e\n",       FB_RESOLVED_SNEII_DELAY_CR_DT                   );
+      fprintf( Note, "                              =% 14.7e Myr\n",   FB_RESOLVED_SNEII_DELAY_CR_DT*UNIT_T/Const_Myr  );
 #     endif
       fprintf( Note, "FB_RESOLVED_SNEII_RECORD       % d\n",           FB_RESOLVED_SNEII_RECORD                        );
       }

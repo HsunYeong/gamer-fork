@@ -135,11 +135,17 @@ void Init_Field()
    Idx_Dust    = AddField( "Dust",     FIXUP_FLUX_YES, FIXUP_REST_YES, FLOOR_YES, NORMALIZE_NO,  INTERP_FRAC_YES );
 #  endif // #ifdef SUPPORT_GRACKLE
 
-// SNe Feedback ejection tracker
 #  ifdef FEEDBACK
+// SNe Feedback ejection tracker
    if ( FB_RESOLVED_SNEII_PASSIVE )
    Idx_SNej    = AddField( "SNej",     FIXUP_FLUX_YES, FIXUP_REST_YES, FLOOR_YES, NORMALIZE_NO,  INTERP_FRAC_YES );
+
+#  ifdef HAS_CR
+   if ( FB_RESOLVED_SNEII_DELAY_CR )
+   Idx_SNCR    = AddField( "SNCR",     FIXUP_FLUX_YES, FIXUP_REST_YES, FLOOR_YES, NORMALIZE_NO,  INTERP_FRAC_YES );
 #  endif
+#  endif
+
 
 // 3. add user-defined fields
    if ( Init_Field_User_Ptr != NULL )  Init_Field_User_Ptr();
@@ -148,11 +154,6 @@ void Init_Field()
 // 4. must put all built-in scalars at the END of the field list and with the same order as their
 //    corresponding symbolic constants (e.g., DUAL/CRAY) defined in Macro.h
 //    --> as we still rely on these constants (e.g., DENS, DUAL) in the fluid solvers
-// CR passive scalar to avoid instantaneous injection
-#  ifdef CR_DELAY_INJECTION
-   Idx_CR_SC   = AddField( "CR_SC",    FIXUP_FLUX_YES, FIXUP_REST_YES, FLOOR_YES, NORMALIZE_NO,  INTERP_FRAC_YES );
-#  endif
-
 #  if ( EOS == EOS_NUCLEAR )
 #  ifdef NEUTRINO_SCHEME
    Idx_dEdt_Nu  = AddField( "dEdt_Nu",  FIXUP_FLUX_NO,  FIXUP_REST_NO,  FLOOR_NO,  NORMALIZE_NO, INTERP_FRAC_NO  );

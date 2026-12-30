@@ -2383,7 +2383,6 @@ void Check_InputPara( const char *FileName, const int FormatVersion )
    LoadField( "Src_ExactCooling",        &RS.Src_ExactCooling,        SID, TID, NonFatal, &RT.Src_ExactCooling,         1, NonFatal );
 #  ifdef HAS_CR
    LoadField( "Src_CRCooling",           &RS.Src_CRCooling,           SID, TID, NonFatal, &RT.Src_CRCooling,            1, NonFatal );
-   LoadField( "Src_CRDelayInjection",    &RS.Src_CRDelayInjection,    SID, TID, NonFatal, &RT.Src_CRDelayInjection,     1, NonFatal );
 #  endif
 #  ifdef EXACT_COOLING
    LoadField( "Src_EC_TEF_N",            &RS.Src_EC_TEF_N,            SID, TID, NonFatal, &RT.Src_EC_TEF_N,             1, NonFatal );
@@ -2393,9 +2392,6 @@ void Check_InputPara( const char *FileName, const int FormatVersion )
    LoadField( "Src_CRCool_CoulombLoss",  &RS.Src_CRCool_CoulombLoss,  SID, TID, NonFatal, &RT.Src_CRCool_CoulombLoss,   1, NonFatal );
    LoadField( "Src_CRCool_HadronicLoss", &RS.Src_CRCool_HadronicLoss, SID, TID, NonFatal, &RT.Src_CRCool_HadronicLoss,  1, NonFatal );
    LoadField( "Src_Record_CRCooling",    &RS.Src_Record_CRCooling,    SID, TID, NonFatal, &RT.Src_Record_CRCooling,     1, NonFatal );
-#  endif
-#  ifdef CR_DELAY_INJECTION
-   LoadField( "Src_CRInj_DelayTime",     &RS.Src_CRInj_DelayTime,     SID, TID, NonFatal, &RT.Src_CRInj_DelayTime,      1, NonFatal );
 #  endif
    LoadField( "Src_User",                &RS.Src_User,                SID, TID, NonFatal, &RT.Src_User,                 1, NonFatal );
    LoadField( "Src_GPU_NPGroup",         &RS.Src_GPU_NPGroup,         SID, TID, NonFatal, &RT.Src_GPU_NPGroup,          1, NonFatal );
@@ -2461,6 +2457,8 @@ void Check_InputPara( const char *FileName, const int FormatVersion )
    LoadField( "FB_ResolvedSNeII_MinMGas",    &RS.FB_ResolvedSNeII_MinMGas,    SID, TID, NonFatal, &RT.FB_ResolvedSNeII_MinMGas,    1, NonFatal );
 #  ifdef HAS_CR
    LoadField( "FB_ResolvedSNeII_CRayRatio",  &RS.FB_ResolvedSNeII_CRayRatio,  SID, TID, NonFatal, &RT.FB_ResolvedSNeII_CRayRatio,  1, NonFatal );
+   LoadField( "FB_ResolvedSNeII_DelayCR",    &RS.FB_ResolvedSNeII_DelayCR,    SID, TID, NonFatal, &RT.FB_ResolvedSNeII_DelayCR,    1, NonFatal );
+   LoadField( "FB_ResolvedSNeII_DelayCRDt",  &RS.FB_ResolvedSNeII_DelayCRDt,  SID, TID, NonFatal, &RT.FB_ResolvedSNeII_DelayCRDt,  1, NonFatal );
 #  endif
    LoadField( "FB_ResolvedSNeII_Record",     &RS.FB_ResolvedSNeII_Record,     SID, TID, NonFatal, &RT.FB_ResolvedSNeII_Record,     1, NonFatal );
 #  endif

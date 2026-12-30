@@ -2362,11 +2362,6 @@ void FillIn_Makefile( Makefile_t &Makefile )
 
 #  ifdef FEEDBACK
    Makefile.Feedback               = 1;
-#  ifdef CR_DELAY_INJECTION
-   Makefile.CR_DelayInjection      = 1;
-#  else
-   Makefile.CR_DelayInjection      = 0;
-#  endif
 #  else
    Makefile.Feedback               = 0;
 #  endif
@@ -3060,7 +3055,6 @@ void FillIn_InputPara( InputPara_t &InputPara, const int NFieldStored, char Fiel
    InputPara.Src_ExactCooling        = SrcTerms.ExactCooling;
 #  ifdef HAS_CR
    InputPara.Src_CRCooling           = SrcTerms.CRCooling;
-   InputPara.Src_CRDelayInjection    = SrcTerms.CRDelayInjection;
 #  endif
 #  ifdef EXACT_COOLING
    InputPara.Src_EC_TEF_N            = SrcTerms.EC_TEF_N;
@@ -3070,9 +3064,6 @@ void FillIn_InputPara( InputPara_t &InputPara, const int NFieldStored, char Fiel
    InputPara.Src_CRCool_CoulombLoss  = SrcTerms.CRCool_CoulombLoss;
    InputPara.Src_CRCool_HadronicLoss = SrcTerms.CRCool_HadronicLoss;
    InputPara.Src_Record_CRCooling    = SrcTerms.CRCool_RecordEngy;
-#  endif
-#  ifdef CR_DELAY_INJECTION
-   InputPara.Src_CRInj_DelayTime     = SrcTerms.CRInj_DelayTime;
 #  endif
    InputPara.Src_User                = SrcTerms.User;
    InputPara.Src_GPU_NPGroup         = SRC_GPU_NPGROUP;
@@ -3138,6 +3129,8 @@ void FillIn_InputPara( InputPara_t &InputPara, const int NFieldStored, char Fiel
    InputPara.FB_ResolvedSNeII_MinMGas    = FB_RESOLVED_SNEII_MIN_M_GAS;
 #  ifdef HAS_CR
    InputPara.FB_ResolvedSNeII_CRayRatio  = FB_RESOLVED_SNEII_CRAY_RATIO;
+   InputPara.FB_ResolvedSNeII_DelayCR    = FB_RESOLVED_SNEII_DELAY_CR;
+   InputPara.FB_ResolvedSNeII_DelayCRDt  = FB_RESOLVED_SNEII_DELAY_CR_DT;
 #  endif
    InputPara.FB_ResolvedSNeII_Record     = FB_RESOLVED_SNEII_RECORD;
 #  endif

@@ -1390,6 +1390,15 @@ void Init_ResetParameter()
       PRINT_RESET_PARA( FB_RESOLVED_SNEII_MIN_M_GAS, FORMAT_REAL, "to be consistent with the code units" );
 
 
+#     ifdef HAS_CR
+      if ( FB_RESOLVED_SNEII_DELAY_CR ) {
+//    FB_RESOLVED_SNEII_DELAY_CR_DT: Myr --> code units
+      FB_RESOLVED_SNEII_DELAY_CR_DT *= Const_Myr / UNIT_T;
+
+      PRINT_RESET_PARA( FB_RESOLVED_SNEII_DELAY_CR_DT, FORMAT_REAL, "to be consistent with the code units" ); }
+#     endif
+
+
 //    always turn on "FB_RESOLVED_SNEII_RECORD" in the debug mode
 #     ifdef GAMER_DEBUG
       if ( !FB_RESOLVED_SNEII_RECORD )
@@ -1411,10 +1420,6 @@ void Init_ResetParameter()
    }
 #  endif // #ifdef FEEDBACK
 
-
-#  ifdef CR_DELAY_INJECTION
-   SrcTerms.CRDelayInjection = ( SrcTerms.CRInj_DelayTime < TINY_NUMBER ) ? false : true;
-#  endif
 
 #  if ( defined NEUTRINO_SCHEME  &&  NEUTRINO_SCHEME == LEAKAGE )
    SrcTerms.Leakage_BinSize_Radius /= UNIT_L;

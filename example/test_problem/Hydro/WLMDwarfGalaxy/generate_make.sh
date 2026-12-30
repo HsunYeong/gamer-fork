@@ -8,6 +8,7 @@ args=(
 #      --cosmic_ray=true
 #      --cr_diffusion=true
 #      --cr_two_moment=true
+#      --cr_cooling=true
 #      --tracer=true
 #      --gsl=true
 )

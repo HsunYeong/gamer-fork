@@ -71,7 +71,6 @@ struct SrcTerms_t
    bool   ExactCooling;
 #  ifdef HAS_CR
    bool   CRCooling;
-   bool   CRDelayInjection;
 #  endif
    bool   User;
 
@@ -173,18 +172,6 @@ struct SrcTerms_t
    int       CRCool_MMW_Table_Rank;
    int       CRCool_MMW_Table_Dim[3];
    real     *CRCool_MMW_Table_DevPtr[4];  // [mu, nH, z, Temp]
-#  endif
-
-// cosmic ray delay injection
-#  ifdef CR_DELAY_INJECTION
-   SrcFunc_t CRInj_FuncPtr;
-   SrcFunc_t CRInj_CPUPtr;
-#  ifdef GPU
-   SrcFunc_t CRInj_GPUPtr;
-#  endif
-   double   *CRInj_AuxArrayDevPtr_Flt;
-   int      *CRInj_AuxArrayDevPtr_Int;
-   double    CRInj_DelayTime;
 #  endif
 
 // user-specified source term

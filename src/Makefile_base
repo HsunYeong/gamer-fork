@@ -315,18 +315,18 @@ endif # SUPPORT_LIBYT
 GPU_FILE    += CUAPI_Asyn_SrcSolver.cu  CUSRC_SrcSolver_IterateAllCells.cu  CUSRC_Src_User_Template.cu \
                CUSRC_Src_ExactCooling.cu  CUSRC_Src_Deleptonization.cu \
                CUSRC_Src_Lightbulb.cu  CUSRC_Src_Leakage.cu  CUSRC_Src_Leakage_ComputeLeak.cu \
-               CUSRC_Src_CRCooling.cu  CUSRC_Src_CRDelayInjection.cu
+               CUSRC_Src_CRCooling.cu
 
 CPU_FILE    += CPU_SrcSolver.cpp  CPU_SrcSolver_IterateAllCells.cpp  CPU_Src_User_Template.cpp \
                CPU_Src_ExactCooling.cpp  dtSolver_ExactCooling.cpp  CPU_Src_Deleptonization.cpp \
                CPU_Src_Lightbulb.cpp  CPU_Src_Leakage.cpp  CPU_Src_Leakage_ComputeLeak.cpp \
-               CPU_Src_CRCooling.cpp  Src_CRCooling_Utility.cpp  CPU_Src_CRDelayInjection.cpp
+               CPU_Src_CRCooling.cpp  Src_CRCooling_Utility.cpp
 
 CPU_FILE    += Src_AdvanceDt.cpp  Src_Prepare.cpp  Src_Close.cpp  Src_Init.cpp  Src_End.cpp \
                Src_WorkBeforeMajorFunc.cpp
 
-vpath %.cu     SourceTerms  SourceTerms/User_Template  SourceTerms/ExactCooling  SourceTerms/Deleptonization  SourceTerms/LightBulb  SourceTerms/Leakage  SourceTerms/CRCooling  SourceTerms/CRDelayInjection
-vpath %.cpp    SourceTerms  SourceTerms/User_Template  SourceTerms/ExactCooling  SourceTerms/Deleptonization  SourceTerms/LightBulb  SourceTerms/Leakage  SourceTerms/CRCooling  SourceTerms/CRDelayInjection
+vpath %.cu     SourceTerms  SourceTerms/User_Template  SourceTerms/ExactCooling  SourceTerms/Deleptonization  SourceTerms/LightBulb  SourceTerms/Leakage  SourceTerms/CRCooling
+vpath %.cpp    SourceTerms  SourceTerms/User_Template  SourceTerms/ExactCooling  SourceTerms/Deleptonization  SourceTerms/LightBulb  SourceTerms/Leakage  SourceTerms/CRCooling
 
 
 # Grackle source files (included only if "SUPPORT_GRACKLE" is turned on)

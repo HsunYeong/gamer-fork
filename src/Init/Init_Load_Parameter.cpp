@@ -281,10 +281,6 @@ void Init_Load_Parameter()
    ReadPara->Add( "SRC_CR_HADRONIC_LOSS",       &SrcTerms.CRCool_HadronicLoss,    5.86e-16,        Eps_double,    NoMax_double   );
    ReadPara->Add( "SRC_RECORD_CR_COOLING",      &SrcTerms.CRCool_RecordEngy,      true,            Useless_bool,  Useless_bool   );
 #  endif
-   ReadPara->Add( "SRC_CR_DELAY_INJECTION",     &SrcTerms.CRDelayInjection,       false,           Useless_bool,  Useless_bool   );
-#  ifdef CR_DELAY_INJECTION
-   ReadPara->Add( "SRC_CR_DELAY_TIME",          &SrcTerms.CRInj_DelayTime,        1.0e-3,          Eps_double,    NoMax_double   );
-#  endif
 #  endif
    ReadPara->Add( "SRC_USER",                   &SrcTerms.User,                   false,           Useless_bool,  Useless_bool   );
 // do not check SRC_GPU_NPGROUP since it may be reset by either Init_ResetParameter() or CUAPI_SetMemSize()
@@ -356,6 +352,8 @@ void Init_Load_Parameter()
    ReadPara->Add( "FB_RESOLVED_SNEII_MIN_M_GAS",   &FB_RESOLVED_SNEII_MIN_M_GAS,   0.0,            0.0,           NoMax_double   );
 #  ifdef HAS_CR
    ReadPara->Add( "FB_RESOLVED_SNEII_CRAY_RATIO",  &FB_RESOLVED_SNEII_CRAY_RATIO,  0.1,            0.0,           1.0            );
+   ReadPara->Add( "FB_RESOLVED_SNEII_DELAY_CR",    &FB_RESOLVED_SNEII_DELAY_CR,    false,          Useless_bool,  Useless_bool   );
+   ReadPara->Add( "FB_RESOLVED_SNEII_DELAY_CR_DT", &FB_RESOLVED_SNEII_DELAY_CR_DT, 4.0e-2,         Eps_double,    NoMax_double   );
 #  endif
    ReadPara->Add( "FB_RESOLVED_SNEII_RECORD",      &FB_RESOLVED_SNEII_RECORD,      false,          Useless_bool,  Useless_bool   );
 #  endif

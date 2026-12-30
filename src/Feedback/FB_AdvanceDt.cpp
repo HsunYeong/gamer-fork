@@ -18,6 +18,7 @@ int FB_Resolved_SNeII( const int lv, const double TimeNew, const double TimeOld,
 
 void Record_FB_Resolved_SNeII( const int lv );
 
+void FB_Resolved_SNeII_DelayCR( const int lv, const double dt, const int SaveSg_Flu );
 
 // user-specified feedback to be set by a test problem initializer
 int (*FB_User_Ptr)( const int lv, const double TimeNew, const double TimeOld, const double dt,
@@ -53,13 +54,20 @@ void FB_AdvanceDt( const int lv, const double TimeNew, const double TimeOld, con
                    const int SaveSg_Flu, const int SaveSg_Mag )
 {
 
-// only apply feedback on levels above the given minimum level
-   if ( lv < FB_MIN_LEVEL )   return;
-
-
 // nothing to do if all feedback options are disabled
    if ( ! FB_Any )   return;
 
+
+// only apply feedback on levels above the given minimum level
+   if ( lv < FB_MIN_LEVEL )
+   {
+//    update CR fields before return
+#     ifdef HAS_CR
+      if ( FB_RESOLVED_SNEII_DELAY_CR )   FB_Resolved_SNeII_DelayCR( lv, dt, SaveSg_Flu );
+#     endif
+
+      return;
+   }
 
 // 1. collect particles for the sibling buffer patches
 //    --> exclude father-sibling buffer patches (FaSibBufPatch_No) since currently we assume the feedback is only from particles in the same level
@@ -591,6 +599,11 @@ void FB_AdvanceDt( const int lv, const double TimeNew, const double TimeOld, con
 
 // 14. record the feedback information
    if ( FB_RESOLVED_SNEII_RECORD )   Record_FB_Resolved_SNeII( lv );
+
+// 15. update CR fields
+#  ifdef HAS_CR
+   if ( FB_RESOLVED_SNEII_DELAY_CR )   FB_Resolved_SNeII_DelayCR( lv, dt, SaveSg_Flu );
+#  endif
 
 } // FUNCTION : FB_AdvanceDt
 

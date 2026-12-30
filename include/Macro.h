@@ -251,14 +251,8 @@
 #  define NCOMP_PASSIVE_BUILTIN3    0
 # endif // #if ( EOS == EOS_NUCLEAR ) ... else ...
 
-# ifdef CR_DELAY_INJECTION
-#  define NCOMP_PASSIVE_BUILTIN4    1
-# else
-#  define NCOMP_PASSIVE_BUILTIN4    0
-# endif
-
 // total number of built-in scalars
-#  define NCOMP_PASSIVE_BUILTIN     ( NCOMP_PASSIVE_BUILTIN0 + NCOMP_PASSIVE_BUILTIN1 + NCOMP_PASSIVE_BUILTIN2 + NCOMP_PASSIVE_BUILTIN3 + NCOMP_PASSIVE_BUILTIN4 )
+#  define NCOMP_PASSIVE_BUILTIN     ( NCOMP_PASSIVE_BUILTIN0 + NCOMP_PASSIVE_BUILTIN1 + NCOMP_PASSIVE_BUILTIN2 + NCOMP_PASSIVE_BUILTIN3 )
 
 #endif // #if ( MODEL == HYDRO )
 
@@ -407,13 +401,6 @@
 #  define PASSIVE_NEXT_IDX4   ( PASSIVE_NEXT_IDX3   )
 # endif // #if ( EOS == EOS_NUCLEAR ) ... else ...
 
-# ifdef CR_DELAY_INJECTION
-#  define CR_SC               ( PASSIVE_NEXT_IDX4 )
-#  define PASSIVE_NEXT_IDX5   ( CR_SC - 1         )
-# else
-#  define PASSIVE_NEXT_IDX5   ( PASSIVE_NEXT_IDX4 )
-# endif
-
 #endif // #if ( NCOMP_PASSIVE > 0 )
 
 // field indices of magnetic --> element of [0 ... NCOMP_MAG-1]
@@ -485,13 +472,6 @@
 #  define FLUX_NEXT_IDX4   ( FLUX_NEXT_IDX3   )
 # endif // #if ( EOS == EOS_NUCLEAR ) ... else ...
 
-# ifdef CR_DELAY_INJECTION
-#  define FLUX_CR_SC       ( FLUX_NEXT_IDX4  )
-#  define FLUX_NEXT_IDX5   ( FLUX_CR_SC - 1  )
-# else
-#  define FLUX_NEXT_IDX5   ( FLUX_NEXT_IDX4  )
-# endif
-
 #endif // #if ( NCOMP_PASSIVE > 0 )
 
 // bitwise field indices
@@ -535,10 +515,6 @@
 #  define _DEDT_NU            ( 1L << DEDT_NU  )
 # endif // #ifdef NEUTRINO_SCHEME
 # endif // #if ( EOS == EOS_NUCLEAR )
-
-# ifdef CR_DELAY_INJECTION
-#  define _CR_SC              ( 1L << CR_SC )
-# endif
 
 #endif // #if ( NCOMP_PASSIVE > 0 )
 
@@ -1062,7 +1038,7 @@
 // --> can be changed manually
 // --> set to 0 if applicable to improve performance
 #ifdef FEEDBACK
-#        define FB_GHOST_SIZE       8
+#        define FB_GHOST_SIZE       0
 #endif
 
 

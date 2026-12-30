@@ -42,9 +42,6 @@ SET_GLOBAL( FieldIdx_t Idx_CR_F1,         Idx_Undefined );
 SET_GLOBAL( FieldIdx_t Idx_CR_F2,         Idx_Undefined );
 SET_GLOBAL( FieldIdx_t Idx_CR_F3,         Idx_Undefined );
 #endif
-#ifdef CR_DELAY_INJECTION
-SET_GLOBAL( FieldIdx_t Idx_CR_SC,         Idx_Undefined );
-#endif
 #ifdef DUAL_ENERGY
 SET_GLOBAL( FieldIdx_t Idx_Dual,          Idx_Undefined );
 #endif
@@ -68,9 +65,13 @@ SET_GLOBAL( FieldIdx_t Idx_HDI,           Idx_Undefined );
 SET_GLOBAL( FieldIdx_t Idx_Metal,         Idx_Undefined );
 SET_GLOBAL( FieldIdx_t Idx_Dust,          Idx_Undefined );
 
-// SNe Feedback ejection tracker
 #ifdef FEEDBACK
+// SNe Feedback ejection tracker
 SET_GLOBAL( FieldIdx_t Idx_SNej,          Idx_Undefined );
+#ifdef HAS_CR
+// CR passive scalar to avoid instantaneous injection
+SET_GLOBAL( FieldIdx_t Idx_SNCR,          Idx_Undefined );
+#endif
 #endif
 
 #elif ( MODEL == ELBDM )

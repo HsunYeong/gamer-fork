@@ -424,12 +424,11 @@ int FB_Resolved_SNeII( const int lv, const double TimeNew, const double TimeOld,
          if ( FB_RESOLVED_SNEII_PASSIVE )
          Fluid_Out[Idx_SNej ][k][j][i] += SNII_DepositedMass                    * fbDepositWeighting[fbDiameterMinus1][k_w][j_w][i_w] / dv;
 
-#        ifdef CR_DELAY_INJECTION
 //       store cosmic ray energy in a passive scalar
-         if ( SrcTerms.CRDelayInjection )
-         Fluid_Out[CR_SC    ][k][j][i] += SNII_DepositedCREnergy                * fbDepositWeighting[fbDiameterMinus1][k_w][j_w][i_w] / dv;
+         if ( FB_RESOLVED_SNEII_DELAY_CR )
+         Fluid_Out[Idx_SNCR ][k][j][i] += SNII_DepositedCREnergy                * fbDepositWeighting[fbDiameterMinus1][k_w][j_w][i_w] / dv;
          else // inject cosmic ray instantaneously
-#        endif
+         {
 #        ifdef COSMIC_RAY
          Fluid_Out[CRAY     ][k][j][i] += SNII_DepositedCREnergy                * fbDepositWeighting[fbDiameterMinus1][k_w][j_w][i_w] / dv;
          Fluid_Out[ENGY     ][k][j][i] += SNII_DepositedCREnergy                * fbDepositWeighting[fbDiameterMinus1][k_w][j_w][i_w] / dv;
@@ -437,6 +436,7 @@ int FB_Resolved_SNeII( const int lv, const double TimeNew, const double TimeOld,
 #        ifdef CR_TWOMOMENT
          Fluid_Out[CR_E     ][k][j][i] += SNII_DepositedCREnergy                * fbDepositWeighting[fbDiameterMinus1][k_w][j_w][i_w] / dv;
 #        endif
+         }
 
 #        ifdef DUAL_ENERGY
 #        if   ( DUAL_ENERGY == DE_ENPY )
@@ -647,6 +647,57 @@ void Record_FB_Resolved_SNeII( const int lv )
    for (int tid=0; tid<OMP_NTHREAD; tid++)   numRecSNeII[tid] = 0;
 
 } // FUNCTION : Record_FB_Resolved_SNeII
+
+
+
+#ifdef HAS_CR
+//-------------------------------------------------------------------------------------------------------
+// Function    :  FB_Resolved_SNeII_DelayCR
+// Description :  Deplete the CR scalar and add it back to CR energy
+//
+// Note        :  1. Invoked by EvolveLevel()
+//                2. Ref: Sec. 2.5 Chang-Goo Kim et al 2026 ApJ 1006 123
+//
+// Parameter   :  lv         : Target refinement level
+//                TimeNew    : Target physical time to reach
+//                TimeOld    : Physical time before update
+//                             --> This function updates physical time from TimeOld to TimeNew
+//                dt         : Time interval to advance solution
+//                SaveSg_Flu : Sandglass to store the updated fluid data
+//                SaveSg_Mag : Sandglass to store the updated B field (useless for now)
+//
+// Return      :  Update grids
+//-------------------------------------------------------------------------------------------------------
+void FB_Resolved_SNeII_DelayCR( const int lv, const double dt, const int SaveSg_Flu )
+{
+
+   if ( !FB_RESOLVED_SNEII_DELAY_CR )   return;
+
+   const double DelayTime = FB_RESOLVED_SNEII_DELAY_CR_DT;
+
+#  pragma omp parallel for schedule( runtime )
+   for (int PID=0; PID<amr->NPatchComma[lv][1]; PID++)
+   {
+       real (*fluid)[PS1][PS1][PS1] = amr->patch[SaveSg_Flu][lv][PID]->fluid;
+
+      for (int k=0; k<PS1; k++)
+      for (int j=0; j<PS1; j++)
+      for (int i=0; i<PS1; i++)
+      {
+         const real CR_SC_old = fluid[Idx_SNCR][k][j][i];
+         const real CR_SC_new = ( DelayTime < TINY_NUMBER ) ? (real)0.0 : CR_SC_old * EXP( -dt / DelayTime );
+
+#        ifdef COSMIC_RAY
+         fluid[CRAY    ][k][j][i] += ( CR_SC_old - CR_SC_new );
+         fluid[ENGY    ][k][j][i] += ( CR_SC_old - CR_SC_new );
+#        elif ( defined CR_TWOMOMENT )
+         fluid[CR_E    ][k][j][i] += ( CR_SC_old - CR_SC_new );
+#        endif
+         fluid[Idx_SNCR][k][j][i]  = CR_SC_new;
+      }
+   }
+} // FUNCTION : FB_Resolved_SNeII_DelayCR
+#endif // #ifdef HAS_CR
 
 
 

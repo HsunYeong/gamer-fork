@@ -779,9 +779,6 @@ struct InputPara_t
    double Src_CRCool_HadronicLoss;
    int    Src_Record_CRCooling;
 #  endif
-#  ifdef CR_DELAY_INJECTION
-   double Src_CRInj_DelayTime;
-#  endif
    int    Src_User;
    int    Src_GPU_NPGroup;
 
@@ -846,6 +843,8 @@ struct InputPara_t
    double FB_ResolvedSNeII_MinMGas;
 #  ifdef HAS_CR
    double FB_ResolvedSNeII_CRayRatio;
+   int    FB_ResolvedSNeII_DelayCR;
+   double FB_ResolvedSNeII_DelayCRDt;
 #  endif
    int    FB_ResolvedSNeII_Record;
 #  endif

@@ -177,6 +177,27 @@ OPT__LB_EXCHANGE_FATHER       1           # exchange all cells of all father pat
 
 # source terms
 SRC_DELEPTONIZATION           0           # deleptonization (for simulations of stellar core collapse) [0] ##HYDRO ONLY##
+SRC_DELEP_ENU                10.0         # deleptonization parameter E_nu in MeV [10.0] ##HYDRO ONLY##
+SRC_DELEP_RHO1                4.9316595742e7  # deleptonization parameter rho_1 in g/cm^3 [3.0e7 ] ##HYDRO ONLY##
+SRC_DELEP_RHO2                1.5882185396e13 # deleptonization parameter rho_2 in g/cm^3 [2.0e13] ##HYDRO ONLY##
+SRC_DELEP_YE1                 0.5             # deleptonization parameter Ye_1 [0.5  ] ##HYDRO ONLY##
+SRC_DELEP_YE2                 0.265508866     # deleptonization parameter Ye_2 [0.278] ##HYDRO ONLY##
+SRC_DELEP_YEC                 0.0601082693    # deleptonization parameter Ye_c [0.035] ##HYDRO ONLY##
+SRC_LIGHTBULB                 0           # lightbulb scheme for neutrino heating and cooling [0] ##HYDRO ONLY##
+SRC_LIGHTBULB_LNUE            4.0e52      # electron neutrino luminosity in erg/s [1e52] ##HYDRO ONLY##
+SRC_LIGHTBULB_TNUE            4.0         # electron neutrino temperature in MeV [4.0] ##HYDRO ONLY##
+SRC_LEAKAGE                   0           # multiflavour neutrino leakage scheme [0]
+SRC_LEAKAGE_NRADIUS           768         # number of bin in the radial    direction [768]
+SRC_LEAKAGE_NTHETA            1           # number of ray in the polar     direction [1]
+SRC_LEAKAGE_NPHI              1           # number of ray in the azimuthal direction [1]
+                                          # (must be 1 or a multiple of 2)
+SRC_LEAKAGE_BINSIZE_RADIUS    1.0e5       # bin size of linear bins in radius in cm [1.0e5]
+SRC_LEAKAGE_RADIUSMAX         3.0e8       # maximum radius in cm [3.0e8]
+SRC_LEAKAGE_RADIUSMIN_LOG     3.0e7       # minimum radius of logarithmic bins in cm [3.0e7]
+SRC_LEAKAGE_NUHEAT            1           # include a parameterized neutrino heating scheme [1]
+SRC_LEAKAGE_NUHEAT_FAC        1.0         # rescaling factor for the parameterized neutrino heating rate [1.0]
+SRC_LEAKAGE_OPT_TEMP          2           # temperature computation scheme [2]
+                                          # (1=individual cell, 2=binned data)
 SRC_EXACTCOOLING              0           # exact cooling scheme from Townsend (2009) [0] ##HYDRO and EXACT_COOLING ONLY##
 SRC_EC_TEF_N                  1501        # exact-cooling: number of points for lambda(T) sampling in LOG [1501]
 SRC_EC_DTCOEF                -1.0         # exact-cooling: safety factor of the cooling time-step (<0=off) [-1.0]
@@ -184,8 +205,6 @@ SRC_CR_COOLING                1           # enable cosmic ray cooling (Coulomb c
 SRC_CR_COULOMB_LOSS           1.65e-16    # coulomb loss (might consider hard coding)
 SRC_CR_HADRONIC_LOSS          5.86e-16    # hadronic loss
 SRC_RECORD_CR_COOLING         1           # record energy change during cr cooling source term
-SRC_CR_DELAY_INJECTION        0           # store CR energy from feedback to a passive scalar temporary to improve stability [0]
-SRC_CR_DELAY_TIME             4.0e-5      # time scale (in code unit) to gradually inject CR energy from SNe feedback (<0: intantaneous injection) [1.0e-3]
 SRC_USER                      0           # user-defined source terms -> edit "Src_User.cpp" [0]
 SRC_GPU_NPGROUP              -1           # number of patch groups sent into the CPU/GPU source-term solver (<=0=auto) [-1]
 
@@ -242,8 +261,13 @@ FB_RESOLVED_SNEII_DELAY_TIME  10.0        # explosion delay time of SNeII after 
 FB_RESOLVED_SNEII_EJECT_ENGY  1.0e51      # ejected internal energy of each SNeII explosion (in erg) (for FB_RESOLVED_SNEII only) [1.0e51]
 FB_RESOLVED_SNEII_EJECT_MASS  5.0         # ejected total mass of each SNeII explosion (in Msun) (for FB_RESOLVED_SNEII only) [0.0]
 FB_RESOLVED_SNEII_EJECT_METAL 0.01        # ejected metal mass of each SNeII explosion (in Msun) (for FB_RESOLVED_SNEII only) [0.0]
+FB_RESOLVED_SNEII_PASSIVE     0           # eject same amount of mass as FB_RESOLVED_SNEII_EJECT_MASS to passive field SNej to track gas flows,
+                                          # must increase NCOMP_PASSIVE_USER by 1 (for FB_RESOLVED_SNEII only) [0]
 FB_RESOLVED_SNEII_MIN_M_GAS   10.0        # minimum mass of gas in the environment of SNeII to apply feedback (in Msun) (for FB_RESOLVED_SNEII only) [0.0]
 FB_RESOLVED_SNEII_CRAY_RATIO  0.1         # ratio of cosmic ray energy to total internal energy of each SNeII explosion (for FB_RESOLVED_SNEII and COSMIC_RAY only) [0.1]
+FB_RESOLVED_SNEII_DELAY_CR    0           # store CR energy from SNe feedback to a passive scalar temporary to improve stability [0]
+FB_RESOLVED_SNEII_DELAY_CR_DT 4.0e-2      # time scale (in Myr) to gradually inject CR energy from SNe feedback
+                                          # must increase NCOMP_PASSIVE_USER by 1 (for FB_RESOLVED_SNEII only) [4.0e-2]
 FB_RESOLVED_SNEII_RECORD      1           # record the SNeII explosion info (for FB_RESOLVED_SNEII only) [0]
 
 

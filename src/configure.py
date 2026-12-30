@@ -755,12 +755,6 @@ def load_arguments( sys_setting : SystemSetting ):
                          help="Enable cosmic-ray cooling. Must enable <--grackle>.\n"
                        )
 
-    parser.add_argument( "--cr_delay_injection", type=str2bool, metavar="BOOLEAN", gamer_name="CR_DELAY_INJECTION",
-                         default=False,
-                         depend={"feedback":True},
-                         help="Enable cosmic-ray delay injection from feedback. Must enable <--feedback>.\n"
-                       )
-
     # B. miscellaneous options
     parser.add_argument( "--nlevel", type=int, metavar="INTEGER", gamer_name="NLEVEL",
                          default=10,
@@ -1166,11 +1160,6 @@ def validation( paths, depends, constraints, **kwargs ):
     if kwargs["cr_cooling"]:
         if not kwargs["cosmic_ray"] and not kwargs["cr_two_moment"]:
             LOGGER.error("<--cr_cooling> requires either <--cosmic_ray> or <--cr_two_moment>.")
-            success = False
-
-    if kwargs["cr_delay_injection"]:
-        if not kwargs["cosmic_ray"] and not kwargs["cr_two_moment"]:
-            LOGGER.error("<--cr_delay_injection> requires either <--cosmic_ray> or <--cr_two_moment>.")
             success = False
 
     # C. parallelization and flags

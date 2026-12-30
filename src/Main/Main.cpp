@@ -388,10 +388,6 @@ int        Src_EC_AuxArray_Int       [SRC_NAUX_EC       ];
 double     Src_CRCool_AuxArray_Flt   [SRC_NAUX_CR       ];
 int        Src_CRCool_AuxArray_Int   [SRC_NAUX_CR       ];
 #endif
-#ifdef CR_DELAY_INJECTION
-double     Src_CRInj_AuxArray_Flt    [SRC_NAUX_CR       ];
-int        Src_CRInj_AuxArray_Int    [SRC_NAUX_CR       ];
-#endif
 double     Src_User_AuxArray_Flt     [SRC_NAUX_USER     ];
 int        Src_User_AuxArray_Int     [SRC_NAUX_USER     ];
 
@@ -416,6 +412,8 @@ bool   FB_RESOLVED_SNEII_PASSIVE;
 double FB_RESOLVED_SNEII_MIN_M_GAS;
 #ifdef HAS_CR
 double FB_RESOLVED_SNEII_CRAY_RATIO;
+bool   FB_RESOLVED_SNEII_DELAY_CR;
+double FB_RESOLVED_SNEII_DELAY_CR_DT;
 #endif
 bool   FB_RESOLVED_SNEII_RECORD;
 #endif
