@@ -38,6 +38,7 @@ void Init_TestProb_Hydro_StarFormationThreshold();
 void Init_TestProb_Hydro_SNFeedbackBlastWave();
 void Init_TestProb_Hydro_WLMDwarfGalaxy();
 void Init_TestProb_Hydro_CR_Streaming();
+void Init_TestProb_Hydro_CCSN();
 
 void Init_TestProb_ELBDM_ExtPot();
 void Init_TestProb_ELBDM_JeansInstabilityComoving();
@@ -113,6 +114,7 @@ void Init_TestProb()
       case TESTPROB_HYDRO_SN_FEEDBACK_BLAST_WAVE :       Init_TestProb_Hydro_SNFeedbackBlastWave();         break;
       case TESTPROB_HYDRO_WLM_DWARF_GALAXY :             Init_TestProb_Hydro_WLMDwarfGalaxy();              break;
       case TESTPROB_HYDRO_CR_TWOMOMENT :                 Init_TestProb_Hydro_CR_Streaming();                break;
+      case TESTPROB_HYDRO_CCSN :                         Init_TestProb_Hydro_CCSN();                        break;
 
       case TESTPROB_ELBDM_EXTPOT :                       Init_TestProb_ELBDM_ExtPot();                      break;
       case TESTPROB_ELBDM_JEANS_INSTABILITY_COMOVING :   Init_TestProb_ELBDM_JeansInstabilityComoving();    break;

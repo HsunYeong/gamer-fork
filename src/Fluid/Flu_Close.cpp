@@ -554,7 +554,7 @@ bool Unphysical( const real Fluid[], const bool CheckStrictFloor, const real Ema
    } // if ( OPT__CHECK_PRES_AFTER_FLU )
 #  endif // #ifndef BAROTROPIC_EOS
 
-#  ifndef SRHD
+#  if ( !defined SRHD  &&  EOS != EOS_NUCLEAR )
    if ( OPT__UNIT )
    {
 //    check whether the speed is larger than MAX_VEL*Const_c
@@ -565,7 +565,7 @@ bool Unphysical( const real Fluid[], const bool CheckStrictFloor, const real Ema
       if ( Fluid[ENGY] >= Fluid[DENS] * SQR(Const_c/UNIT_V) )
          return true;
    }
-#  endif // #ifndef SRHD
+#  endif
 
 
 // if all checks above pass, return false

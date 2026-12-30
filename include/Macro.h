@@ -113,6 +113,24 @@
 #define EOS_USER        7
 
 
+// nuclear eos table default mode
+#define NUC_TABLE_MODE_TEMP 1
+#define NUC_TABLE_MODE_ENGY 2
+
+
+// nuclear eos solvers
+#define NUC_EOS_SOLVER_ORIG   1
+#define NUC_EOS_SOLVER_LUT    2
+#define NUC_EOS_SOLVER_DIRECT 3
+
+
+// neutrino updating schemes
+#define LIGHTBULB    1
+#define IDSA         2
+#define M1           3
+#define LEAKAGE      4
+
+
 // ELBDM schemes
 #define ELBDM_WAVE      1
 #define ELBDM_HYBRID    2
@@ -219,14 +237,28 @@
 #  define NCOMP_PASSIVE_BUILTIN2    0
 # endif
 
-# ifdef CR_DELAY_INJECTION
-#  define NCOMP_PASSIVE_BUILTIN3    1
+// electron fraction (YE), temperature initial guess (TEMP_IG), neutrino heating/cooling rate (DEDT_NU),
+// and Ye change rate (DYEDT_NU, leakage scheme only)
+# if ( EOS == EOS_NUCLEAR )
+# if ( NEUTRINO_SCHEME == LEAKAGE )
+#  define NCOMP_PASSIVE_BUILTIN3    (  3 + ( NUC_TABLE_MODE == NUC_TABLE_MODE_TEMP )  )
+# elif ( NEUTRINO_SCHEME == LIGHTBULB )
+#  define NCOMP_PASSIVE_BUILTIN3    (  2 + ( NUC_TABLE_MODE == NUC_TABLE_MODE_TEMP )  )
+# else
+#  define NCOMP_PASSIVE_BUILTIN3    (  1 + ( NUC_TABLE_MODE == NUC_TABLE_MODE_TEMP )  )
+# endif // NEUTRINO_SCHEME
 # else
 #  define NCOMP_PASSIVE_BUILTIN3    0
+# endif // #if ( EOS == EOS_NUCLEAR ) ... else ...
+
+# ifdef CR_DELAY_INJECTION
+#  define NCOMP_PASSIVE_BUILTIN4    1
+# else
+#  define NCOMP_PASSIVE_BUILTIN4    0
 # endif
 
 // total number of built-in scalars
-#  define NCOMP_PASSIVE_BUILTIN     ( NCOMP_PASSIVE_BUILTIN0 + NCOMP_PASSIVE_BUILTIN1 + NCOMP_PASSIVE_BUILTIN2 + NCOMP_PASSIVE_BUILTIN3 )
+#  define NCOMP_PASSIVE_BUILTIN     ( NCOMP_PASSIVE_BUILTIN0 + NCOMP_PASSIVE_BUILTIN1 + NCOMP_PASSIVE_BUILTIN2 + NCOMP_PASSIVE_BUILTIN3 + NCOMP_PASSIVE_BUILTIN4 )
 
 #endif // #if ( MODEL == HYDRO )
 
@@ -332,6 +364,16 @@
 # ifdef COSMIC_RAY
 #  define CRAY                ( PASSIVE_NEXT_IDX1 )
 #  define PASSIVE_NEXT_IDX2   ( CRAY - 1          )
+# elif defined CR_TWOMOMENT
+// two-moment cosmic-ray fields (Jiang & Oh 2018):
+//    CR_E      : CR energy density Ec
+//    CR_F1/2/3 : REDUCED CR energy flux Fc/CR_VMAX (same convention as Athena++'s u_cr(1:3));
+//                multiply by CR_VMAX to get the physical flux
+#  define CR_E                ( PASSIVE_NEXT_IDX1 )
+#  define CR_F1               ( CR_E  - 1         )
+#  define CR_F2               ( CR_F1 - 1         )
+#  define CR_F3               ( CR_F2 - 1         )
+#  define PASSIVE_NEXT_IDX2   ( CR_F3 - 1         )
 # else
 #  define PASSIVE_NEXT_IDX2   ( PASSIVE_NEXT_IDX1 )
 # endif
@@ -343,19 +385,27 @@
 #  define PASSIVE_NEXT_IDX3   ( PASSIVE_NEXT_IDX2 )
 # endif
 
-# ifdef CR_TWOMOMENT
-// two-moment cosmic-ray fields (Jiang & Oh 2018):
-//    CR_E      : CR energy density Ec
-//    CR_F1/2/3 : REDUCED CR energy flux Fc/CR_VMAX (same convention as Athena++'s u_cr(1:3));
-//                multiply by CR_VMAX to get the physical flux
-#  define CR_E                ( PASSIVE_NEXT_IDX3 )
-#  define CR_F1               ( CR_E  - 1         )
-#  define CR_F2               ( CR_F1 - 1         )
-#  define CR_F3               ( CR_F2 - 1         )
-#  define PASSIVE_NEXT_IDX4   ( CR_F3 - 1         )
+# if ( EOS == EOS_NUCLEAR )
+#  define YE                  ( PASSIVE_NEXT_IDX3   )
+# if ( NUC_TABLE_MODE == NUC_TABLE_MODE_TEMP )
+#  define TEMP_IG             ( YE - 1              )
+#  define PASSIVE_NEXT_NU     ( TEMP_IG             )
 # else
-#  define PASSIVE_NEXT_IDX4   ( PASSIVE_NEXT_IDX3 )
+#  define PASSIVE_NEXT_NU     ( YE                  )
 # endif
+# if ( NEUTRINO_SCHEME == LEAKAGE )
+#  define DYEDT_NU            ( PASSIVE_NEXT_NU - 1 )
+#  define DEDT_NU             ( PASSIVE_NEXT_NU - 2 )
+#  define PASSIVE_NEXT_IDX4   ( PASSIVE_NEXT_NU - 3 )
+# elif ( NEUTRINO_SCHEME == LIGHTBULB )
+#  define DEDT_NU             ( PASSIVE_NEXT_NU - 1 )
+#  define PASSIVE_NEXT_IDX4   ( PASSIVE_NEXT_NU - 2 )
+# else
+#  define PASSIVE_NEXT_IDX4   ( PASSIVE_NEXT_NU - 1 )
+# endif // NEUTRINO_SCHEME
+# else
+#  define PASSIVE_NEXT_IDX4   ( PASSIVE_NEXT_IDX3   )
+# endif // #if ( EOS == EOS_NUCLEAR ) ... else ...
 
 # ifdef CR_DELAY_INJECTION
 #  define CR_SC               ( PASSIVE_NEXT_IDX4 )
@@ -363,7 +413,6 @@
 # else
 #  define PASSIVE_NEXT_IDX5   ( PASSIVE_NEXT_IDX4 )
 # endif
-
 
 #endif // #if ( NCOMP_PASSIVE > 0 )
 
@@ -397,6 +446,12 @@
 # ifdef COSMIC_RAY
 #  define FLUX_CRAY        ( FLUX_NEXT_IDX1  )
 #  define FLUX_NEXT_IDX2   ( FLUX_CRAY - 1   )
+# elif defined CR_TWOMOMENT
+#  define FLUX_CR_E        ( FLUX_NEXT_IDX1  )
+#  define FLUX_CR_F1       ( FLUX_CR_E  - 1  )
+#  define FLUX_CR_F2       ( FLUX_CR_F1 - 1  )
+#  define FLUX_CR_F3       ( FLUX_CR_F2 - 1  )
+#  define FLUX_NEXT_IDX2   ( FLUX_CR_F3 - 1  )
 # else
 #  define FLUX_NEXT_IDX2   ( FLUX_NEXT_IDX1  )
 # endif
@@ -408,15 +463,27 @@
 #  define FLUX_NEXT_IDX3   ( FLUX_NEXT_IDX2  )
 # endif
 
-# ifdef CR_TWOMOMENT
-#  define FLUX_CR_E        ( FLUX_NEXT_IDX3  )
-#  define FLUX_CR_F1       ( FLUX_CR_E  - 1  )
-#  define FLUX_CR_F2       ( FLUX_CR_F1 - 1  )
-#  define FLUX_CR_F3       ( FLUX_CR_F2 - 1  )
-#  define FLUX_NEXT_IDX4   ( FLUX_CR_F3 - 1  )
+# if ( EOS == EOS_NUCLEAR )
+#  define FLUX_YE          ( FLUX_NEXT_IDX3   )
+# if ( NUC_TABLE_MODE == NUC_TABLE_MODE_TEMP )
+#  define FLUX_TEMP_IG     ( FLUX_YE - 1      )
+#  define FLUX_NEXT_NU     ( FLUX_TEMP_IG     )
 # else
-#  define FLUX_NEXT_IDX4   ( FLUX_NEXT_IDX3  )
+#  define FLUX_NEXT_NU     ( FLUX_YE          )
 # endif
+# if ( NEUTRINO_SCHEME == LEAKAGE )
+#  define FLUX_DYEDT_NU    ( FLUX_NEXT_NU - 1 )
+#  define FLUX_DEDT_NU     ( FLUX_NEXT_NU - 2 )
+#  define FLUX_NEXT_IDX4   ( FLUX_NEXT_NU - 3 )
+# elif ( NEUTRINO_SCHEME == LIGHTBULB )
+#  define FLUX_DEDT_NU     ( FLUX_NEXT_NU - 1 )
+#  define FLUX_NEXT_IDX4   ( FLUX_NEXT_NU - 2 )
+# else
+#  define FLUX_NEXT_IDX4   ( FLUX_NEXT_NU - 1 )
+# endif // NEUTRINO_SCHEME
+# else
+#  define FLUX_NEXT_IDX4   ( FLUX_NEXT_IDX3   )
+# endif // #if ( EOS == EOS_NUCLEAR ) ... else ...
 
 # ifdef CR_DELAY_INJECTION
 #  define FLUX_CR_SC       ( FLUX_NEXT_IDX4  )
@@ -445,18 +512,29 @@
 
 # ifdef COSMIC_RAY
 #  define _CRAY               ( 1L << CRAY )
+# elif defined CR_TWOMOMENT
+#  define _CR_E               ( 1L << CR_E  )
+#  define _CR_F1              ( 1L << CR_F1 )
+#  define _CR_F2              ( 1L << CR_F2 )
+#  define _CR_F3              ( 1L << CR_F3 )
 # endif
 
 # ifdef EXACT_COOLING
 #  define _TCOOL              ( 1L << TCOOL )
 # endif
 
-# ifdef CR_TWOMOMENT
-#  define _CR_E               ( 1L << CR_E  )
-#  define _CR_F1              ( 1L << CR_F1 )
-#  define _CR_F2              ( 1L << CR_F2 )
-#  define _CR_F3              ( 1L << CR_F3 )
+# if ( EOS == EOS_NUCLEAR )
+#  define _YE                 ( 1L << YE       )
+# if ( NUC_TABLE_MODE == NUC_TABLE_MODE_TEMP )
+#  define _TEMP_IG            ( 1L << TEMP_IG  )
 # endif
+# ifdef NEUTRINO_SCHEME
+# if ( NEUTRINO_SCHEME == LEAKAGE )
+#  define _DYEDT_NU           ( 1L << DYEDT_NU )
+# endif
+#  define _DEDT_NU            ( 1L << DEDT_NU  )
+# endif // #ifdef NEUTRINO_SCHEME
+# endif // #if ( EOS == EOS_NUCLEAR )
 
 # ifdef CR_DELAY_INJECTION
 #  define _CR_SC              ( 1L << CR_SC )
@@ -494,6 +572,19 @@
 # ifdef EXACT_COOLING
 #  define _FLUX_TCOOL         ( 1L << FLUX_TCOOL )
 # endif
+
+# if ( EOS == EOS_NUCLEAR )
+#  define _FLUX_YE            ( 1L << FLUX_YE       )
+# if ( NUC_TABLE_MODE == NUC_TABLE_MODE_TEMP )
+#  define _FLUX_TEMP_IG       ( 1L << FLUX_TEMP_IG  )
+# endif
+# ifdef NEUTRINO_SCHEME
+# if ( NEUTRINO_SCHEME == LEAKAGE )
+#  define _FLUX_DYEDT_NU      ( 1L << FLUX_DYEDT_NU )
+# endif
+#  define _FLUX_DEDT_NU       ( 1L << FLUX_DEDT_NU  )
+# endif // #ifdef NEUTRINO_SCHEME
+# endif // #if ( EOS == EOS_NUCLEAR )
 
 #endif // #if ( NFLUX_PASSIVE > 0 )
 
@@ -1034,11 +1125,13 @@
 #endif
 
 #if ( MODEL == HYDRO )
-#  define SRC_NAUX_DLEP          5     // SrcTerms.Dlep_AuxArray_Flt/Int[]
-#  define SRC_DLEP_PROF_NVAR     6     // SrcTerms.Dlep_Profile_DataDevPtr[]/RadiusDevPtr[]
-#  define SRC_DLEP_PROF_NBINMAX  4000
+#  define SRC_NAUX_DLEP          8     // SrcTerms.Dlep_AuxArray_Flt/Int[]
+#  define SRC_NAUX_LIGHTBULB     2     // SrcTerms.Lightbulb_AuxArray_Flt/Int[]
+#  define SRC_NAUX_LEAKAGE      11     // SrcTerms.Leakage_AuxArray_Flt/Int[]
 #else
 #  define SRC_NAUX_DLEP          0
+#  define SRC_NAUX_LIGHTBULB     0
+#  define SRC_NAUX_LEAKAGE       0
 #endif
 #ifdef EXACT_COOLING
 #  define SRC_NAUX_EC            10    // SrcTerms.EC_AuxArray_Flt/Int[]
@@ -1051,6 +1144,15 @@
 #  define SRC_NAUX_CR            0
 #endif
 #  define SRC_NAUX_USER          10    // SrcTerms.User_AuxArray_Flt/Int[]
+
+
+// size of GREP profile
+#ifdef GREP
+#  define EXT_POT_GREP_NAUX_MAX  4000
+#else
+// zero-sized variables are not allowed in device code
+#  define EXT_POT_GREP_NAUX_MAX  1
+#endif
 
 
 // bitwise reproducibility in flux and electric field fix-up operations
@@ -1301,8 +1403,10 @@
 #  define   LOG( a )         log( a )
 #  define LOG10( a )       log10( a )
 #  define   EXP( a )         exp( a )
+#  define EXPM1( a )       expm1( a )
 #  define  ATAN( a )        atan( a )
 #  define FLOOR( a )       floor( a )
+#  define  CEIL( a )        ceil( a )
 #  define ROUND( a )       round( a )
 #  define  FMAX( a, b )     fmax( a, b )
 #  define  FMIN( a, b )     fmin( a, b )
@@ -1317,8 +1421,10 @@
 #  define   LOG( a )         logf( a )
 #  define LOG10( a )       log10f( a )
 #  define   EXP( a )         expf( a )
+#  define EXPM1( a )       expm1f( a )
 #  define  ATAN( a )        atanf( a )
 #  define FLOOR( a )       floorf( a )
+#  define  CEIL( a )        ceilf( a )
 #  define ROUND( a )       roundf( a )
 #  define  FMAX( a, b )     fmaxf( a, b )
 #  define  FMIN( a, b )     fminf( a, b )
@@ -1424,6 +1530,10 @@
 
 #  if ( FLU_SCHEME != MHM  &&  FLU_SCHEME != MHM_RP  &&  FLU_SCHEME != CTU )
 #  undef RSOLVER
+#  endif
+
+#  if ( EOS != EOS_NUCLEAR )
+#  undef NUC_TABLE_MODE
 #  endif
 #endif
 

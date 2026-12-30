@@ -97,7 +97,10 @@ struct KeyInfo_t
    double dTime_AllLv[NLEVEL];
 #  ifdef GRAVITY
    double AveDens_Init;             // AveDensity_Init
+#  ifdef GREP
+   double GREP_Center[3];           // GREP center
 #  endif
+#  endif // #ifdef GRAVITY
 #  if ( ELBDM_SCHEME == ELBDM_HYBRID )
    int    UseWaveScheme[NLEVEL];    // AMR levels where wave solver is used
 #  endif
@@ -161,6 +164,7 @@ struct Makefile_t
    int PotScheme;
    int StorePotGhost;
    int UnsplitGravity;
+   int Grep;
 #  endif
 
 #  if   ( MODEL == HYDRO )
@@ -178,7 +182,12 @@ struct Makefile_t
    int CR_TwoMoment;
    int EoS;
    int BarotropicEoS;
+#  if ( EOS == EOS_NUCLEAR )
+   int NucTableMode;
+   int NucSolver;
+#  endif
    int ExactCooling;
+   int NeutrinoScheme;
    int CRCooling;
 
 #  elif ( MODEL == ELBDM )
@@ -270,6 +279,9 @@ struct SymConst_t
    int    Gra_BlockSize;
    int    ExtPotNAuxMax;
    int    ExtAccNAuxMax;
+#  ifdef GREP
+   int    ExtPotGREPNAuxMax;
+#  endif
    int    ExtPotNGeneMax;
 
 #  if   ( POT_SCHEME == SOR )
@@ -377,8 +389,6 @@ struct SymConst_t
    int    Src_Nxt;
 #  if ( MODEL == HYDRO )
    int    Src_NAuxDlep;
-   int    Src_DlepProfNVar;
-   int    Src_DlepProfNBinMax;
 #  endif
    int    Src_NAuxUser;
 
@@ -618,6 +628,11 @@ struct InputPara_t
    double MolecularWeight;
    double MuNorm;
    double IsoTemp;
+#  if ( EOS == EOS_NUCLEAR )
+   char  *Nuc_Table;
+   int    Nuc_IntScheme_Main;
+   int    Nuc_IntScheme_Aux;
+#  endif
    double MinMod_Coeff;
    int    MinMod_MaxIter;
    int    Opt__LR_Limiter;
@@ -706,6 +721,7 @@ struct InputPara_t
 #  endif
    int    Pot_GPU_NPGroup;
    int    Opt__GraP5Gradient;
+   int    Opt__GravityExtraMass;
    int    Opt__SelfGravity;
    int    Opt__ExtAcc;
    int    Opt__ExtPot;
@@ -714,13 +730,41 @@ struct InputPara_t
    double ExtPotTable_dh[3];
    double ExtPotTable_EdgeL[3];
    int    ExtPotTable_Float8;
-   int    Opt__GravityExtraMass;
+#  ifdef GREP
+   int    GREP_Center_Method;
+   int    GREP_MaxIter;
+   int    GREP_LogBin;
+   double GREP_LogBinRatio;
+   double GREP_MaxRadius;
+   double GREP_MinBinSize;
+   int    GREP_Opt_FixUp;
+   int    GREP_Opt_Pres;
+#  endif
 #  endif // #ifdef GRAVITY
 
 // source terms
+#  if ( MODEL == HYDRO )
    int    Src_Deleptonization;
-   int    Src_User;
-   int    Src_GPU_NPGroup;
+   double Src_Dlep_Enu;
+   double Src_Dlep_Rho1;
+   double Src_Dlep_Rho2;
+   double Src_Dlep_Ye1;
+   double Src_Dlep_Ye2;
+   double Src_Dlep_Yec;
+   int    Src_Lightbulb;
+   double Src_Lightbulb_Lnue;
+   double Src_Lightbulb_Tnue;
+   int    Src_Leakage;
+   int    Src_Leakage_NRadius;
+   int    Src_Leakage_NTheta;
+   int    Src_Leakage_NPhi;
+   double Src_Leakage_BinSize_Rad;
+   double Src_Leakage_RadMax;
+   double Src_Leakage_RadMin_Log;
+   int    Src_Leakage_NuHeat;
+   double Src_Leakage_NuHeat_Fac;
+   int    Src_Leakage_Opt_Temp;
+#  endif
    int    Src_ExactCooling;
 #  ifdef HAS_CR
    int    Src_CRCooling;
@@ -738,6 +782,8 @@ struct InputPara_t
 #  ifdef CR_DELAY_INJECTION
    double Src_CRInj_DelayTime;
 #  endif
+   int    Src_User;
+   int    Src_GPU_NPGroup;
 
 // Grackle
 #  ifdef SUPPORT_GRACKLE
