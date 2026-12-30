@@ -2405,6 +2405,7 @@ void Check_InputPara( const char *FileName, const int FormatVersion )
    LoadField( "FB_ResolvedSNeII_EjectEngy",  &RS.FB_ResolvedSNeII_EjectEngy,  SID, TID, NonFatal, &RT.FB_ResolvedSNeII_EjectEngy,  1, NonFatal );
    LoadField( "FB_ResolvedSNeII_EjectMass",  &RS.FB_ResolvedSNeII_EjectMass,  SID, TID, NonFatal, &RT.FB_ResolvedSNeII_EjectMass,  1, NonFatal );
    LoadField( "FB_ResolvedSNeII_EjectMetal", &RS.FB_ResolvedSNeII_EjectMetal, SID, TID, NonFatal, &RT.FB_ResolvedSNeII_EjectMetal, 1, NonFatal );
+   LoadField( "FB_ResolvedSNeII_Passive",    &RS.FB_ResolvedSNeII_Passive,    SID, TID, NonFatal, &RT.FB_ResolvedSNeII_Passive,    1, NonFatal );
    LoadField( "FB_ResolvedSNeII_MinMGas",    &RS.FB_ResolvedSNeII_MinMGas,    SID, TID, NonFatal, &RT.FB_ResolvedSNeII_MinMGas,    1, NonFatal );
 #  ifdef HAS_CR
    LoadField( "FB_ResolvedSNeII_CRayRatio",  &RS.FB_ResolvedSNeII_CRayRatio,  SID, TID, NonFatal, &RT.FB_ResolvedSNeII_CRayRatio,  1, NonFatal );

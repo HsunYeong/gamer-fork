@@ -796,6 +796,7 @@ struct InputPara_t
    double FB_ResolvedSNeII_EjectEngy;
    double FB_ResolvedSNeII_EjectMass;
    double FB_ResolvedSNeII_EjectMetal;
+   int    FB_ResolvedSNeII_Passive;
    double FB_ResolvedSNeII_MinMGas;
 #  ifdef HAS_CR
    double FB_ResolvedSNeII_CRayRatio;

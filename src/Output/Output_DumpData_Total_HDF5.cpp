@@ -3072,6 +3072,7 @@ void FillIn_InputPara( InputPara_t &InputPara, const int NFieldStored, char Fiel
    InputPara.FB_ResolvedSNeII_EjectEngy  = FB_RESOLVED_SNEII_EJECT_ENGY;
    InputPara.FB_ResolvedSNeII_EjectMass  = FB_RESOLVED_SNEII_EJECT_MASS;
    InputPara.FB_ResolvedSNeII_EjectMetal = FB_RESOLVED_SNEII_EJECT_METAL;
+   InputPara.FB_ResolvedSNeII_Passive    = FB_RESOLVED_SNEII_PASSIVE;
    InputPara.FB_ResolvedSNeII_MinMGas    = FB_RESOLVED_SNEII_MIN_M_GAS;
 #  ifdef HAS_CR
    InputPara.FB_ResolvedSNeII_CRayRatio  = FB_RESOLVED_SNEII_CRAY_RATIO;
@@ -4240,6 +4241,7 @@ void GetCompound_InputPara( hid_t &H5_TypeID, const int NFieldStored )
    H5Tinsert( H5_TypeID, "FB_ResolvedSNeII_EjectEngy",  HOFFSET(InputPara_t,FB_ResolvedSNeII_EjectEngy  ), H5T_NATIVE_DOUBLE  );
    H5Tinsert( H5_TypeID, "FB_ResolvedSNeII_EjectMass",  HOFFSET(InputPara_t,FB_ResolvedSNeII_EjectMass  ), H5T_NATIVE_DOUBLE  );
    H5Tinsert( H5_TypeID, "FB_ResolvedSNeII_EjectMetal", HOFFSET(InputPara_t,FB_ResolvedSNeII_EjectMetal ), H5T_NATIVE_DOUBLE  );
+   H5Tinsert( H5_TypeID, "FB_ResolvedSNeII_Passive",    HOFFSET(InputPara_t,FB_ResolvedSNeII_Passive    ), H5T_NATIVE_INT     );
    H5Tinsert( H5_TypeID, "FB_ResolvedSNeII_MinMGas",    HOFFSET(InputPara_t,FB_ResolvedSNeII_MinMGas    ), H5T_NATIVE_DOUBLE  );
 #  ifdef HAS_CR
    H5Tinsert( H5_TypeID, "FB_ResolvedSNeII_CRayRatio",  HOFFSET(InputPara_t,FB_ResolvedSNeII_CRayRatio  ), H5T_NATIVE_DOUBLE  );

@@ -413,8 +413,9 @@ extern double FB_RESOLVED_SNEII_DELAY_TIME;
 extern double FB_RESOLVED_SNEII_EJECT_ENGY;
 extern double FB_RESOLVED_SNEII_EJECT_MASS;
 extern double FB_RESOLVED_SNEII_EJECT_METAL;
+extern bool   FB_RESOLVED_SNEII_PASSIVE;
 extern double FB_RESOLVED_SNEII_MIN_M_GAS;
-#if ( defined COSMIC_RAY || defined CR_TWOMOMENT )
+#ifdef HAS_CR
 extern double FB_RESOLVED_SNEII_CRAY_RATIO;
 #endif
 extern bool   FB_RESOLVED_SNEII_RECORD;

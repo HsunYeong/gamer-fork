@@ -331,6 +331,7 @@ void Init_Load_Parameter()
    ReadPara->Add( "FB_RESOLVED_SNEII_EJECT_ENGY",  &FB_RESOLVED_SNEII_EJECT_ENGY,  1.0e51,         0.0,           NoMax_double   );
    ReadPara->Add( "FB_RESOLVED_SNEII_EJECT_MASS",  &FB_RESOLVED_SNEII_EJECT_MASS,  0.0,            0.0,           NoMax_double   );
    ReadPara->Add( "FB_RESOLVED_SNEII_EJECT_METAL", &FB_RESOLVED_SNEII_EJECT_METAL, 0.0,            0.0,           NoMax_double   );
+   ReadPara->Add( "FB_RESOLVED_SNEII_PASSIVE",     &FB_RESOLVED_SNEII_PASSIVE,     false,          Useless_bool,  Useless_bool   );
    ReadPara->Add( "FB_RESOLVED_SNEII_MIN_M_GAS",   &FB_RESOLVED_SNEII_MIN_M_GAS,   0.0,            0.0,           NoMax_double   );
 #  ifdef HAS_CR
    ReadPara->Add( "FB_RESOLVED_SNEII_CRAY_RATIO",  &FB_RESOLVED_SNEII_CRAY_RATIO,  0.1,            0.0,           1.0            );

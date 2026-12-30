@@ -133,9 +133,13 @@ void Init_Field()
 // use dust density field
    if ( GRACKLE_DUST )
    Idx_Dust    = AddField( "Dust",     FIXUP_FLUX_YES, FIXUP_REST_YES, FLOOR_YES, NORMALIZE_NO,  INTERP_FRAC_YES );
-
 #  endif // #ifdef SUPPORT_GRACKLE
 
+// SNe Feedback ejection tracker
+#  ifdef FEEDBACK
+   if ( FB_RESOLVED_SNEII_PASSIVE )
+   Idx_SNej    = AddField( "SNej",     FIXUP_FLUX_YES, FIXUP_REST_YES, FLOOR_YES, NORMALIZE_NO,  INTERP_FRAC_YES );
+#  endif
 
 // 3. add user-defined fields
    if ( Init_Field_User_Ptr != NULL )  Init_Field_User_Ptr();
@@ -146,7 +150,7 @@ void Init_Field()
 //    --> as we still rely on these constants (e.g., DENS, DUAL) in the fluid solvers
 // CR passive scalar to avoid instantaneous injection
 #  ifdef CR_DELAY_INJECTION
-   Idx_CR_SC     = AddField( "CR_SC",     FIXUP_FLUX_YES, FIXUP_REST_YES, FLOOR_YES, NORMALIZE_NO,  INTERP_FRAC_YES );
+   Idx_CR_SC   = AddField( "CR_SC",    FIXUP_FLUX_YES, FIXUP_REST_YES, FLOOR_YES, NORMALIZE_NO,  INTERP_FRAC_YES );
 #  endif
 
 #  ifdef CR_TWOMOMENT
