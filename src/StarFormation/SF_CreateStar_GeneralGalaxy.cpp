@@ -444,6 +444,11 @@ void SF_CreateStar_GeneralGalaxy( const int lv, const real TimeNew, const real d
          fluid[Idx_Dust ][k][j][i] *= GasMFracLeft;
 #        endif
 
+#        ifdef FEEDBACK
+         if ( FB_RESOLVED_SNEII_PASSIVE )
+         fluid[Idx_SNej ][k][j][i] *= GasMFracLeft;
+#        endif
+
 #        ifdef DUAL_ENERGY
 #        if ( EOS != EOS_GAMMA  &&  EOS != EOS_ISOTHERMAL  &&  NCOMP_PASSIVE > 0 )
          real Passive[NCOMP_PASSIVE];
