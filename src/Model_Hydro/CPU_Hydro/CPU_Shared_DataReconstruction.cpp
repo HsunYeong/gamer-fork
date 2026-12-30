@@ -2147,7 +2147,7 @@ void Hydro_HancockPredict( real fcCon[][NCOMP_TOTAL_PLUS_MAG], const real fcPri[
 #  endif
 
 
-// check negative, inf, and nan in density, energy, and pressure
+// check unphysical results in the prediction, repredict if needed, and apply floors
 #  ifdef MHM_CHECK_PREDICT
    real depl_frac_max = MAX_ERROR;   // maximum depletion fraction to be determined; initialized arbitrarily
 
